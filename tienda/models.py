@@ -59,6 +59,12 @@ class Producto(models.Model):
         verbose_name="Colores",
         help_text="Separados por comas (ej: Blanco,Negro,Verde)"
     )
+    imagen_archivo = models.ImageField(
+        upload_to='productos/',
+        blank=True,
+        null=True,
+        verbose_name="Imagen Principal (Archivo local)"
+    )
     imagen1 = models.URLField(max_length=600, blank=True, verbose_name="Imagen Principal (URL)")
     imagen2 = models.URLField(max_length=600, blank=True, verbose_name="Imagen Secundaria / Hover (URL)")
     stock = models.IntegerField(default=0, verbose_name="Stock disponible")
@@ -86,8 +92,18 @@ class Producto(models.Model):
                 self.categoria = cat_obj
         super().save(*args, **kwargs)
 
+    @property
+    def imagen_principal_url(self):
+        if self.imagen_archivo:
+            try:
+                return self.imagen_archivo.url
+            except ValueError:
+                pass
+        return self.imagen1 or ""
+
     def to_dict(self):
         cat_slug = self.categoria.slug if self.categoria and self.categoria.slug else slugify(self.cat or "")
+        imagen_principal = self.imagen_principal_url
         return {
             "id": self.id,
             "nombre": self.nombre,
@@ -102,8 +118,9 @@ class Producto(models.Model):
             "descripcion": self.descripcion,
             "talles": self.talles,
             "colores": self.colores,
-            "imagen1": self.imagen1,
-            "imagen2": self.imagen2,
+            "imagen_archivo": self.imagen_archivo.url if self.imagen_archivo else "",
+            "imagen1": imagen_principal,
+            "imagen2": self.imagen2 or imagen_principal,
             "stock": self.stock,
             "vendidos": self.vendidos,
         }

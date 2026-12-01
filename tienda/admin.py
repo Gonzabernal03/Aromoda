@@ -2,6 +2,7 @@ import csv
 
 from django.contrib import admin
 from django.http import HttpResponse
+from django.utils.html import format_html
 
 from .models import (
     Categoria, Producto, SuscripcionNewsletter, PerfilCliente, PedidoCliente
@@ -28,11 +29,35 @@ class CategoriaAdmin(admin.ModelAdmin):
 
 @admin.register(Producto)
 class ProductoAdmin(admin.ModelAdmin):
-    list_display = ('id', 'nombre', 'categoria', 'cat', 'precio', 'precio_ant', 'stock', 'vendidos', 'badge', 'activo')
+    list_display = ('id', 'preview_imagen', 'nombre', 'categoria', 'cat', 'precio', 'precio_ant', 'stock', 'vendidos', 'badge', 'activo')
     list_editable = ('precio', 'precio_ant', 'stock', 'badge', 'activo')
     list_filter = ('categoria', 'cat', 'badge', 'activo')
     search_fields = ('nombre', 'descripcion', 'cat', 'categoria__nombre')
+    readonly_fields = ('preview_imagen_detalle',)
     ordering = ('id',)
+
+    @admin.display(description='Imagen')
+    def preview_imagen(self, obj):
+        url = obj.imagen_principal_url
+        if url:
+            return format_html(
+                '<img src="{}" style="width:42px;height:42px;object-fit:cover;border-radius:4px;" />',
+                url,
+            )
+        return '-'
+
+    @admin.display(description='Vista previa actual')
+    def preview_imagen_detalle(self, obj):
+        url = obj.imagen_principal_url
+        if url:
+            origen = 'Archivo local' if obj.imagen_archivo else 'URL externa'
+            return format_html(
+                '<div><img src="{}" style="max-width:180px;max-height:180px;object-fit:cover;border-radius:6px;border:1px solid #ddd;" />'
+                '<p style="margin:6px 0 0;font-size:12px;color:#666;">Origen: {}</p></div>',
+                url,
+                origen,
+            )
+        return 'Sin imagen cargada'
 
 
 @admin.register(SuscripcionNewsletter)
