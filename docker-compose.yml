@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: aromoda_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Definir DB_NAME en el archivo .env}
+      POSTGRES_USER: ${DB_USER:?Definir DB_USER en el archivo .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD en el archivo .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - aromoda_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    container_name: aromoda_django
+    restart: always
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py cargar_productos &&
+             python manage.py collectstatic --noinput &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DB_HOST=db
+      - USE_POSTGRES=True
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  aromoda_pgdata:

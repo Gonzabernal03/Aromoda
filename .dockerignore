@@ -1,0 +1,12 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.git
+.gitignore
+.env
+db.sqlite3
+backup_original
+AROMODAIDE
+.idea
+.vscode

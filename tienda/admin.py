@@ -1,0 +1,125 @@
+import csv
+
+from django.contrib import admin
+from django.http import HttpResponse
+
+from .models import (
+    Categoria, Producto, SuscripcionNewsletter, PerfilCliente, PedidoCliente
+)
+
+
+def _csv_response(nombre_archivo, encabezados, filas):
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = f'attachment; filename="{nombre_archivo}.csv"'
+    response.write('\ufeff')  # BOM (utf-8-sig) para que Excel respete los acentos
+    writer = csv.writer(response, delimiter=';')
+    writer.writerow(encabezados)
+    for fila in filas:
+        writer.writerow(fila)
+    return response
+
+
+@admin.register(Categoria)
+class CategoriaAdmin(admin.ModelAdmin):
+    list_display = ('id', 'nombre', 'slug')
+    search_fields = ('nombre',)
+    prepopulated_fields = {'slug': ('nombre',)}
+
+
+@admin.register(Producto)
+class ProductoAdmin(admin.ModelAdmin):
+    list_display = ('id', 'nombre', 'categoria', 'cat', 'precio', 'precio_ant', 'stock', 'vendidos', 'badge', 'activo')
+    list_editable = ('precio', 'precio_ant', 'stock', 'badge', 'activo')
+    list_filter = ('categoria', 'cat', 'badge', 'activo')
+    search_fields = ('nombre', 'descripcion', 'cat', 'categoria__nombre')
+    ordering = ('id',)
+
+
+@admin.register(SuscripcionNewsletter)
+class SuscripcionNewsletterAdmin(admin.ModelAdmin):
+    list_display = ('email', 'fecha')
+    search_fields = ('email',)
+    ordering = ('-fecha',)
+
+
+class MesCumpleanosFilter(admin.SimpleListFilter):
+    title = 'mes de cumpleaños'
+    parameter_name = 'mes_cumple'
+
+    MESES = [
+        (1, 'Enero'), (2, 'Febrero'), (3, 'Marzo'), (4, 'Abril'),
+        (5, 'Mayo'), (6, 'Junio'), (7, 'Julio'), (8, 'Agosto'),
+        (9, 'Septiembre'), (10, 'Octubre'), (11, 'Noviembre'), (12, 'Diciembre'),
+    ]
+
+    def lookups(self, request, model_admin):
+        return self.MESES
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(fecha_cumpleanos__month=self.value())
+        return queryset
+
+
+class PedidoClienteInline(admin.TabularInline):
+    model = PedidoCliente
+    extra = 0
+    fields = ('fecha_pedido', 'detalle', 'subtotal', 'descuento_aplicado', 'costo_envio', 'total', 'metodo_envio', 'estado')
+    readonly_fields = ('fecha_pedido', 'detalle')
+    show_change_link = True
+
+    @admin.display(description='Prendas')
+    def detalle(self, obj):
+        return obj.resumen_items() if obj.pk else '-'
+
+
+@admin.register(PerfilCliente)
+class PerfilClienteAdmin(admin.ModelAdmin):
+    list_display = ('nombre_completo', 'email', 'telefono', 'codigo_postal', 'fecha_cumpleanos', 'edad',
+                    'descuento_primera_compra_usado', 'fecha_registro')
+    search_fields = ('nombre_completo', 'email', 'telefono', 'codigo_postal')
+    list_filter = (MesCumpleanosFilter, 'codigo_postal', 'descuento_primera_compra_usado')
+    readonly_fields = ('edad', 'fecha_registro')
+    inlines = [PedidoClienteInline]
+    actions = ['exportar_a_csv']
+
+    @admin.action(description='Exportar seleccionadas a CSV (Excel)')
+    def exportar_a_csv(self, request, queryset):
+        filas = [
+            [p.nombre_completo, p.email, p.telefono, p.codigo_postal, p.fecha_cumpleanos.strftime('%d/%m/%Y'),
+             p.edad, 'Sí' if p.descuento_primera_compra_usado else 'No',
+             p.fecha_registro.strftime('%d/%m/%Y %H:%M')]
+            for p in queryset
+        ]
+        return _csv_response(
+            'clientas_aromoda',
+            ['Nombre completo', 'Email', 'Teléfono', 'Código postal', 'Cumpleaños', 'Edad',
+             '10% OFF usado', 'Fecha de registro'],
+            filas,
+        )
+
+
+@admin.register(PedidoCliente)
+class PedidoClienteAdmin(admin.ModelAdmin):
+    list_display = ('id', 'cliente', 'fecha_pedido', 'total', 'metodo_envio', 'codigo_postal_envio', 'estado')
+    list_editable = ('estado',)
+    search_fields = ('id', 'cliente__nombre_completo', 'cliente__email', 'codigo_postal_envio')
+    list_filter = ('estado', 'codigo_postal_envio', 'fecha_pedido')
+    actions = ['exportar_a_csv']
+
+    @admin.action(description='Exportar seleccionados a CSV (Excel)')
+    def exportar_a_csv(self, request, queryset):
+        filas = [
+            [p.pk, p.fecha_pedido.strftime('%d/%m/%Y %H:%M'),
+             p.cliente.nombre_completo if p.cliente else 'Invitada',
+             p.cliente.email if p.cliente else '',
+             p.resumen_items(), p.subtotal, p.descuento_aplicado, p.costo_envio, p.total,
+             p.metodo_envio, p.codigo_postal_envio, p.estado]
+            for p in queryset.select_related('cliente')
+        ]
+        return _csv_response(
+            'pedidos_aromoda',
+            ['Pedido', 'Fecha', 'Clienta', 'Email', 'Prendas', 'Subtotal', 'Descuento', 'Envío', 'Total',
+             'Método de envío', 'CP envío', 'Estado'],
+            filas,
+        )

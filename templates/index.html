@@ -1,0 +1,1477 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AROMODA | Colección SS27 & Ropa Femenina Urbana</title>
+  <meta name="description"
+    content="Descubrí la nueva Colección SS27 de Aromoda. Moda femenina urbana, prendas de tendencia, 3 y 6 cuotas sin interés y envíos a todo el país." />
+
+  <!-- Estilos principales -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+
+  <!-- Tipografías de Alta Gama -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* Pestañas de Guía de Talles por Zona Corporal */
+    .size-guide-tabs {
+      display: flex;
+      gap: 10px;
+      margin: 1.5rem 0 1.25rem;
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .size-guide-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .size-guide-tab {
+      padding: 10px 22px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 0;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .size-guide-tab:hover {
+      color: var(--text-main);
+      border-color: var(--border-medium);
+    }
+    .size-guide-tab.active {
+      color: #ffffff;
+      background-color: var(--text-main);
+      border-color: var(--text-main);
+    }
+    .size-guide-category-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 1.2rem;
+    }
+    .size-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background-color: var(--bg-tertiary);
+      color: var(--text-secondary);
+      padding: 5px 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 0;
+      font-weight: 500;
+    }
+    .size-guide-tips {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .tip-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 0;
+      padding: 18px 20px;
+    }
+    .tip-card h4 {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .tip-card p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin: 0;
+    }
+    @media (max-width: 680px) {
+      .size-guide-tips {
+        grid-template-columns: 1fr;
+      }
+      .size-guide-tab {
+        padding: 8px 14px;
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- :::::::::::::: BARRA SUPERIOR PROMOCIONAL :::::::::::::: -->
+  <div class="promo-bar">
+    <div class="container promo-rotator">
+      <span class="promo-item active">3 Y 6 CUOTAS SIN INTERÉS</span>
+      <span class="promo-item">ENVÍOS A TODO EL PAÍS</span>
+      <span class="promo-item">ENVÍO GRATIS EN COMPRAS A PARTIR DE $80.000</span>
+      <span class="promo-item">¡SUMATE AL CLUB AROMODA Y RECIBÍ 10% OFF EN TU PRIMERA COMPRA!</span>
+    </div>
+  </div>
+
+  <!-- :::::::::::::: HEADER :::::::::::::: -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- Isotipo tipográfico "AM" a la izquierda -->
+      <a href="#inicio" class="logo" aria-label="Aromoda - Inicio">
+        <span class="logo-am">AM</span>
+      </a>
+
+      <!-- Título AROMODA centrado editorial -->
+      <h1 class="site-title"><a href="#inicio">AROMODA</a></h1>
+
+      <!-- Buscador y carrito a la derecha -->
+      <div class="header-actions">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="search" placeholder="Buscar prenda..." aria-label="Buscar prenda" />
+        </div>
+        <button id="account-button" class="account-button" type="button" aria-label="Mi cuenta / Ingresar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="account-button-label">Ingresar</span>
+        </button>
+        <button id="cart-button" aria-label="Abrir carrito de compras" type="button">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+            aria-hidden="true" width="22" height="22">
+            <path d="M6 6h15l-1.5 9h-13z"></path>
+            <circle cx="9" cy="20" r="1.5"></circle>
+            <circle cx="18" cy="20" r="1.5"></circle>
+          </svg>
+          <span id="cart-count" class="cart-count">0</span>
+        </button>
+      </div>
+
+      <!-- ========================================= -->
+      <!-- CARRITO LATERAL (DRAWER) -->
+      <!-- ========================================= -->
+      <div id="cart-overlay" class="cart-overlay"></div>
+      <aside id="cart-drawer" class="cart-drawer" aria-label="Carrito de compras">
+        <div class="cart-header">
+          <div class="cart-title-wrap">
+            <h2>Mi Carrito</h2>
+            <span id="cart-drawer-count" class="cart-badge-total">0 prendas</span>
+          </div>
+          <button id="close-cart" type="button" aria-label="Cerrar carrito">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Barra dinámica de Envío Gratis -->
+        <div class="free-shipping-progress" id="free-shipping-bar">
+          <div class="shipping-progress-text" id="shipping-progress-text">
+            <span>¡Envío gratis superando $80.000!</span>
+          </div>
+          <div class="shipping-bar-track">
+            <div class="shipping-bar-fill" id="shipping-bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Productos del carrito -->
+        <div id="cart-items" class="cart-items">
+          <!-- Inyectado por JS -->
+        </div>
+
+        <!-- Resumen y Checkout del Drawer (Etapa 1) -->
+        <div class="cart-footer">
+          <div id="drawer-free-shipping-msg" class="drawer-free-shipping-msg" hidden>
+            <span class="free-shipping-icon">✓</span> Tenés ENVÍO GRATIS !
+          </div>
+          <div class="cart-total-row">
+            <span class="cart-total-label">TOTAL:</span>
+            <strong id="cart-total" class="cart-total-price">$0</strong>
+          </div>
+          <div class="installments-hint" id="cart-drawer-installments">
+            3 cuotas sin interés de $0
+          </div>
+          <button id="btn-go-to-cart" type="button" class="btn-drawer-cart">
+            IR AL CARRITO
+          </button>
+          <button id="drawer-continue-shopping" type="button" class="drawer-continue-link">
+            Seguir comprando
+          </button>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <!-- :::::::::::::: PÁGINA INSTITUCIONAL AISLADA (oculta por defecto) :::::::::::::: -->
+  <section id="info-page-view" class="info-page" aria-label="Información institucional" hidden>
+    <div class="info-page-inner">
+      <button type="button" class="info-back-btn" data-info-back>← Volver a la tienda</button>
+
+      <!-- SOBRE NOSOTROS -->
+      <article class="info-article" data-info="sobre-nosotros" hidden>
+        <span class="info-eyebrow">Aromoda</span>
+        <h2 class="info-title">Sobre Aromoda: Tu esencia, tu estilo</h2>
+        <p class="info-lead">Más que prendas, creamos confianza para tu día a día.</p>
+        <p class="info-body">En Aromoda creemos que vestirse bien no debería ser complicado ni incómodo. Seleccionamos
+          cada prenda pensando en mujeres reales, activas y auténticas que buscan verse increíbles sin resignar
+          comodidad. Desde San Andrés de Giles, trabajamos con dedicación en cada detalle: texturas suaves, calces
+          pensados para favorecer tu silueta y diseños versátiles que te acompañan desde la mañana hasta la noche.</p>
+        <div class="info-grid info-grid--3">
+          <div class="info-card">
+            <span class="info-card-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3z" />
+              </svg></span>
+            <h3>Calidad &amp; Confort</h3>
+            <p>Telas nobles y cortes que se adaptan a vos.</p>
+          </div>
+          <div class="info-card">
+            <span class="info-card-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M20.8 5.6a5.2 5.2 0 00-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 00-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 000-7.4z" />
+              </svg></span>
+            <h3>Atención Cercana</h3>
+            <p>Te asesoramos de forma personalizada en cada compra.</p>
+          </div>
+          <div class="info-card">
+            <span class="info-card-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z" />
+                <path d="M2 21c0-3 1.9-5.5 6-7" />
+              </svg></span>
+            <h3>Moda Consciente</h3>
+            <p>Prendas duraderas pensadas para combinar toda la temporada.</p>
+          </div>
+        </div>
+        <button type="button" class="info-back-btn info-back-btn--bottom" data-info-back>← Volver a la tienda</button>
+      </article>
+
+      <!-- NUESTRA HISTORIA -->
+      <article class="info-article" data-info="nuestra-historia" hidden>
+        <span class="info-eyebrow">Aromoda</span>
+        <h2 class="info-title">Nuestra Historia</h2>
+        <p class="info-body">Aromoda nació de un sueño compartido y de la pasión por la moda femenina cercana y real. Lo
+          que empezó como una búsqueda incansable por encontrar prendas con buen calce, excelente calidad y precios
+          justos en nuestra comunidad, hoy se transformó en un espacio donde cada temporada cobra vida. Detrás de cada
+          colección hay horas de selección, pruebas de calce y mucho amor por los detalles, siempre escuchando lo que
+          nuestras clientas quieren sentir cuando se miran al espejo.</p>
+        <button type="button" class="info-back-btn info-back-btn--bottom" data-info-back>← Volver a la tienda</button>
+      </article>
+
+      <!-- CONSEJOS DE CUIDADO -->
+      <article class="info-article" data-info="consejos-cuidado" hidden>
+        <span class="info-eyebrow">Aromoda</span>
+        <h2 class="info-title">Cómo cuidar tus prendas Aromoda</h2>
+        <p class="info-lead">Pequeños hábitos para que tus prendas favoritas duren como el primer día.</p>
+        <div class="info-grid info-grid--2">
+          <div class="info-card">
+            <span class="info-card-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.7s6.5 6.6 6.5 11.3a6.5 6.5 0 01-13 0C5.5 9.3 12 2.7 12 2.7z" />
+              </svg></span>
+            <h3>Lavado delicado</h3>
+            <p>Lavá tus prendas del revés con agua fría para proteger las fibras y mantener los colores vibrantes.</p>
+          </div>
+          <div class="info-card">
+            <span class="info-card-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" />
+              </svg></span>
+            <h3>Secado natural</h3>
+            <p>Evitá el sol directo y el calor extremo de la secadora; secá a la sombra en superficie plana o percha.
+            </p>
+          </div>
+          <div class="info-card">
+            <span class="info-card-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 17h18l-2.2-7.6A4 4 0 0015 6.5H9A6 6 0 003 12.5V17z" />
+                <path d="M3 21h18" />
+              </svg></span>
+            <h3>Planchado suave</h3>
+            <p>Usá temperatura tibia o vapor del lado del revés, evitando pasar la plancha sobre estampas o apliques.
+            </p>
+          </div>
+          <div class="info-card">
+            <span class="info-card-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M20.8 5.6a5.2 5.2 0 00-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 00-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 000-7.4z" />
+              </svg></span>
+            <h3>Guardado con amor</h3>
+            <p>Doblá los tejidos de punto (sweaters y buzos) en lugar de colgarlos para que no pierdan su forma
+              original.</p>
+          </div>
+        </div>
+        <button type="button" class="info-back-btn info-back-btn--bottom" data-info-back>← Volver a la tienda</button>
+      </article>
+
+      <!-- GUÍA DE TALLES POR ZONA CORPORAL -->
+      <article class="info-article" data-info="guia-talle" hidden>
+        <span class="info-eyebrow">Aromoda</span>
+        <h2 class="info-title">Guía de Talles y Medidas</h2>
+        <p class="info-lead">Elegí la zona del cuerpo para conocer las medidas corporales, equivalencias y consejos de calce de cada prenda.</p>
+
+        <!-- Pestañas de Navegación por Zona Corporal -->
+        <div class="size-guide-tabs" role="tablist" aria-label="Zonas corporales">
+          <button type="button" class="size-guide-tab active" data-zone="superior" role="tab" aria-selected="true">
+            Parte Superior (Remeras y Vestidos)
+          </button>
+          <button type="button" class="size-guide-tab" data-zone="inferior" role="tab" aria-selected="false">
+            Parte Inferior (Pantalones, Polleras y Calzas)
+          </button>
+        </div>
+
+        <!-- Panel 1: PARTE SUPERIOR (Remeras, Tops, Musculosas, Buzos, Camisas, Camperas, Vestidos) -->
+        <div class="size-guide-panel active" data-zone="superior" role="tabpanel">
+          <div class="size-guide-category-tags">
+            <span class="size-tag">Remeras</span>
+            <span class="size-tag">Musculosas & Tops</span>
+            <span class="size-tag">Buzos & Sweaters</span>
+            <span class="size-tag">Camisas</span>
+            <span class="size-tag">Camperas</span>
+            <span class="size-tag">Vestidos</span>
+          </div>
+
+          <p class="info-note">
+            <strong>¿Cómo medir la parte superior?</strong> Utilizan talles expresados en letras (S, M, L, XL) y se guían principalmente por el <strong>contorno de busto</strong> y calce general. Tomá la medida sobre el pecho sin apretar el centímetro. En vestidos y prendas sueltas, el busto es la referencia principal que define tu talle. Si estás entre dos talles, te aconsejamos elegir el mayor.
+          </p>
+
+          <div class="info-table-wrap">
+            <table class="info-table">
+              <thead>
+                <tr>
+                  <th scope="col">Talle (Letra)</th>
+                  <th scope="col">Equivalencia</th>
+                  <th scope="col">Contorno de Busto</th>
+                  <th scope="col">Cintura Ref.</th>
+                  <th scope="col">Calce Sugerido</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Talle S</th>
+                  <td>36 - 38</td>
+                  <td>84 - 90 cm</td>
+                  <td>64 - 70 cm</td>
+                  <td>Entallado / Al cuerpo</td>
+                </tr>
+                <tr>
+                  <th scope="row">Talle M</th>
+                  <td>40</td>
+                  <td>91 - 96 cm</td>
+                  <td>71 - 76 cm</td>
+                  <td>Clásico / Regular</td>
+                </tr>
+                <tr>
+                  <th scope="row">Talle L</th>
+                  <td>42 - 44</td>
+                  <td>97 - 103 cm</td>
+                  <td>77 - 84 cm</td>
+                  <td>Holgado / Cómodo</td>
+                </tr>
+                <tr>
+                  <th scope="row">Talle XL</th>
+                  <td>46</td>
+                  <td>104 - 110 cm</td>
+                  <td>85 - 92 cm</td>
+                  <td>Amplio / Confort</td>
+                </tr>
+                <tr>
+                  <th scope="row">Talle Único</th>
+                  <td>Abarca S a L</td>
+                  <td>86 - 102 cm</td>
+                  <td>Adaptable</td>
+                  <td class="info-table-unique">Silueta oversize o tejido elástico adaptable</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="size-guide-tips">
+            <div class="tip-card">
+              <h4>Consejo para Vestidos</h4>
+              <p>En vestidos de corte evasé o recto guiate por el contorno de busto. En modelos al cuerpo o entallados, verificá también tu contorno de cadera.</p>
+            </div>
+            <div class="tip-card">
+              <h4>Buzos & Camperas</h4>
+              <p>Nuestros abrigos ya contemplan espacio para llevar una prenda abajo. Si preferís un estilo oversize muy holgado, te sugerimos subir un talle.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: PARTE INFERIOR (Pantalones, Jeans, Shorts, Bermudas, Polleras, Calzas) -->
+        <div class="size-guide-panel" data-zone="inferior" role="tabpanel" hidden>
+          <div class="size-guide-category-tags">
+            <span class="size-tag">Pantalones</span>
+            <span class="size-tag">Jeans</span>
+            <span class="size-tag">Shorts & Bermudas</span>
+            <span class="size-tag">Polleras & Faldas</span>
+            <span class="size-tag">Calzas</span>
+          </div>
+
+          <p class="info-note">
+            <strong>¿Cómo medir la parte inferior?</strong> Utilizan talles numéricos (36 al 46) y se guían principalmente por el <strong>contorno de cintura</strong> (a la altura del ombligo) y el <strong>contorno de cadera</strong> (la parte más saliente de la pelvis con pies juntos).
+          </p>
+
+          <div class="info-table-wrap">
+            <table class="info-table">
+              <thead>
+                <tr>
+                  <th scope="col">Talle Numérico</th>
+                  <th scope="col">Equivalencia</th>
+                  <th scope="col">Contorno de Cintura</th>
+                  <th scope="col">Contorno de Cadera</th>
+                  <th scope="col">Tiro Recomendado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Talle 36</th>
+                  <td>S</td>
+                  <td>62 - 66 cm</td>
+                  <td>88 - 93 cm</td>
+                  <td>Medio / Alto</td>
+                </tr>
+                <tr>
+                  <th scope="row">Talle 38</th>
+                  <td>S / M</td>
+                  <td>67 - 71 cm</td>
+                  <td>94 - 98 cm</td>
+                  <td>Medio / Alto</td>
+                </tr>
+                <tr>
+                  <th scope="row">Talle 40</th>
+                  <td>M</td>
+                  <td>72 - 76 cm</td>
+                  <td>99 - 103 cm</td>
+                  <td>Medio / Alto</td>
+                </tr>
+                <tr>
+                  <th scope="row">Talle 42</th>
+                  <td>L</td>
+                  <td>77 - 82 cm</td>
+                  <td>104 - 109 cm</td>
+                  <td>Medio / Alto</td>
+                </tr>
+                <tr>
+                  <th scope="row">Talle 44</th>
+                  <td>XL</td>
+                  <td>83 - 88 cm</td>
+                  <td>110 - 115 cm</td>
+                  <td>Medio / Alto</td>
+                </tr>
+                <tr>
+                  <th scope="row">Talle 46</th>
+                  <td>XXL</td>
+                  <td>89 - 95 cm</td>
+                  <td>116 - 122 cm</td>
+                  <td>Medio / Alto</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="size-guide-tips">
+            <div class="tip-card">
+              <h4>Jeans con Spandex & Calzas</h4>
+              <p>Las telas elastizadas ceden naturalmente con el uso. Si buscás un calce ajustado y firme, elegí tu talle habitual justo.</p>
+            </div>
+            <div class="tip-card">
+              <h4>Pantalones Rígidos & Sastreros</h4>
+              <p>En prendas de lino, gabardina o telas planas sin rebote, guiate prioritariamente por tu contorno de cintura exacta.</p>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="info-back-btn info-back-btn--bottom" data-info-back>← Volver a la tienda</button>
+      </article>
+
+      <!-- POLÍTICAS DE DEVOLUCIÓN -->
+      <article class="info-article" data-info="politicas-devolucion" hidden>
+        <span class="info-eyebrow">Aromoda</span>
+        <h2 class="info-title">Cambios y Devoluciones sin complicaciones</h2>
+        <p class="info-body">Queremos que ames tu compra. Si el talle no fue el ideal o querés cambiar de modelo, tenés
+          hasta 30 días corridos desde que recibís tu pedido para gestionar el cambio de manera súper simple.</p>
+        <ol class="info-steps">
+          <li>Escribinos por WhatsApp al <strong>2325-590916</strong> indicando tu nombre y la prenda que deseás
+            cambiar.</li>
+          <li><strong>Condiciones de la prenda:</strong> Debe estar sin uso, sin olores ni lavados, y conservar su
+            etiqueta y bolsa original.</li>
+          <li><strong>Coordinación rápida:</strong> Si estás en San Andrés de Giles coordinamos el cambio directo; si
+            sos de otra localidad, te guiamos paso a paso con el envío.</li>
+        </ol>
+        <a href="https://wa.me/5492325590916" target="_blank" rel="noopener" class="info-cta">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M20.52 3.48A11.936 11.936 0 0012 0C5.371 0 0 5.37 0 12c0 2.113.55 4.084 1.512 5.823L0 24l6.492-1.555A11.946 11.946 0 0012 24c6.628 0 12-5.372 12-12 0-3.214-1.296-6.223-3.48-8.52zM12 21.6c-1.906 0-3.69-.54-5.225-1.467l-.374-.223-3.83.92.975-3.737-.243-.38A8.4 8.4 0 013.6 12c0-4.623 3.753-8.376 8.4-8.376 2.243 0 4.364.88 5.943 2.465a8.303 8.303 0 012.451 5.91c0 4.623-3.753 8.4-8.394 8.4z" />
+          </svg>
+          Gestionar cambio por WhatsApp
+        </a>
+        <div><button type="button" class="info-back-btn info-back-btn--bottom" data-info-back>← Volver a la
+            tienda</button></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- :::::::::::::: ETAPA 2: VISTA DE PÁGINA COMPLETA DE CARRITO :::::::::::::: -->
+  <section id="full-cart-view" class="full-cart-page" aria-label="Carrito de compras" hidden>
+    <div class="full-cart-container">
+      <div class="full-cart-top-bar">
+        <button type="button" class="full-cart-back-link" data-back-to-store>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          Seguir comprando
+        </button>
+      </div>
+
+      <div class="full-cart-grid">
+        <!-- Columna Izquierda (65%) -->
+        <div class="full-cart-col-main">
+          <h2 class="full-cart-title">CARRITO</h2>
+
+          <!-- Banner gris claro (#f6f6f6) con 3 columnas informativas -->
+          <div class="full-cart-info-banner">
+            <div class="info-banner-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+              <div class="info-banner-text">
+                <strong>ENVÍOS A TODO EL PAÍS</strong>
+                <span>A domicilio o sucursal por Correo Argentino</span>
+              </div>
+            </div>
+            <div class="info-banner-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <div class="info-banner-text">
+                <strong>CAMBIOS Y DEVOLUCIONES</strong>
+                <span>Hasta 30 días corridos para cambiar tu prenda</span>
+              </div>
+            </div>
+            <div class="info-banner-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+              <div class="info-banner-text">
+                <strong>MÉTODOS DE PAGO</strong>
+                <span>Hasta 3 y 6 cuotas sin interés o 10% OFF</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla de productos -->
+          <div class="full-cart-table-wrap">
+            <table class="full-cart-table">
+              <thead>
+                <tr>
+                  <th class="th-art">ART.</th>
+                  <th class="th-size">Talle</th>
+                  <th class="th-qty">Cant.</th>
+                  <th class="th-price">Precio</th>
+                  <th class="th-del">Borrar</th>
+                </tr>
+              </thead>
+              <tbody id="full-cart-table-body">
+                <!-- Inyectado por JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div id="full-cart-empty-msg" class="full-cart-empty" hidden>
+            <p>Tu carrito está vacío actualmente.</p>
+            <button type="button" class="btn-white-bordered" data-back-to-store>Explorar catálogo</button>
+          </div>
+        </div>
+
+        <!-- Columna Derecha (35%) -->
+        <aside class="full-cart-col-side">
+          <!-- Caja cupón gris claro -->
+          <div class="coupon-box">
+            <h3 class="side-box-title">¿Tenés un código de descuento?</h3>
+            <div class="coupon-input-group">
+              <input type="text" id="coupon-code-input" placeholder="Ingresá tu código" autocomplete="off" />
+              <button type="button" id="btn-apply-coupon" class="btn-black-solid">APLICAR</button>
+            </div>
+            <p id="coupon-feedback" class="coupon-feedback"></p>
+          </div>
+
+          <!-- Caja detalle de compra -->
+          <div class="order-summary-box">
+            <h3 class="side-box-title">Detalle de la compra</h3>
+            <div class="summary-line">
+              <span>Subtotal</span>
+              <span id="full-cart-subtotal">$0</span>
+            </div>
+            <div class="summary-line summary-discount-line" id="full-cart-discount-row" hidden>
+              <span id="full-cart-discount-label">Descuento</span>
+              <span id="full-cart-discount-val">-$0</span>
+            </div>
+            <div class="summary-line">
+              <span>Envío</span>
+              <span id="full-cart-shipping-val">Calculado en el checkout</span>
+            </div>
+            <div class="summary-total-line">
+              <span>Total</span>
+              <strong id="full-cart-total-val">$0</strong>
+            </div>
+
+            <!-- Mensaje de envío gratis -->
+            <div id="full-cart-free-shipping-box" class="free-shipping-msg-box"></div>
+
+            <!-- Botones de acción -->
+            <button type="button" id="btn-go-to-checkout" class="btn-black-solid btn-checkout-main">
+              COMPLETAR COMPRA
+            </button>
+            <button type="button" class="btn-white-bordered btn-continue-main" data-back-to-store>
+              SEGUIR COMPRANDO
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- :::::::::::::: ETAPA 3: FLUJO DE CHECKOUT EN 4 PASOS :::::::::::::: -->
+  <section id="checkout-view" class="checkout-page" aria-label="Proceso de compra" hidden>
+    <div class="checkout-container">
+      
+      <!-- Stepper horizontal numerado -->
+      <nav class="checkout-stepper" aria-label="Pasos de compra">
+        <div class="step-item active" data-step="1">
+          <span class="step-num">1</span>
+          <span class="step-name">Registro</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-item" data-step="2">
+          <span class="step-num">2</span>
+          <span class="step-name">Envío</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-item" data-step="3">
+          <span class="step-num">3</span>
+          <span class="step-name">Pago</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-item" data-step="4">
+          <span class="step-num">4</span>
+          <span class="step-name">Confirmación</span>
+        </div>
+      </nav>
+
+      <!-- PASO 1: REGISTRO / IDENTIFICACIÓN -->
+      <div id="checkout-step-1" class="checkout-step-panel active">
+        <div class="auth-cards-grid">
+          <!-- Tarjeta Izquierda: YA SOY CLIENTA -->
+          <div class="auth-card auth-card--returning">
+            <h3 class="auth-card-title">YA SOY CLIENTA</h3>
+            <p class="auth-card-desc">Iniciá sesión en tu cuenta del Club Aromoda para acceder a tus beneficios y agilizar tu compra.</p>
+            <form id="checkout-login-form" class="checkout-form" novalidate>
+              <div class="form-group">
+                <label for="checkout-login-email">Email</label>
+                <input type="email" id="checkout-login-email" required placeholder="tuemail@ejemplo.com" autocomplete="email" />
+              </div>
+              <div class="form-group">
+                <label for="checkout-login-password">Contraseña</label>
+                <input type="password" id="checkout-login-password" required placeholder="Tu contraseña" autocomplete="current-password" />
+              </div>
+              <label class="checkbox-label">
+                <input type="checkbox" id="checkout-remember" checked />
+                <span>Recordarme</span>
+              </label>
+              <p id="checkout-login-error" class="form-feedback-error"></p>
+              <button type="submit" class="btn-black-solid w-100">INGRESAR</button>
+            </form>
+          </div>
+
+          <!-- Tarjeta Derecha: SOY NUEVA (fondo #f6f6f6) -->
+          <div class="auth-card auth-card--new">
+            <h3 class="auth-card-title">SOY NUEVA</h3>
+            <p class="auth-card-desc">Podés comprar como invitada en 1 minuto sin crear contraseña, o unirte al Club Aromoda con 10% OFF.</p>
+            <form id="checkout-new-form" class="checkout-form" novalidate>
+              <div class="form-group">
+                <label for="checkout-guest-email">Email para el pedido *</label>
+                <input type="email" id="checkout-guest-email" required placeholder="tuemail@ejemplo.com" autocomplete="email" />
+              </div>
+              <label class="checkbox-label">
+                <input type="checkbox" id="checkout-newsletter" checked />
+                <span>Quiero recibir novedades y promociones exclusivas</span>
+              </label>
+              <p id="checkout-new-error" class="form-feedback-error"></p>
+              
+              <div class="new-customer-actions">
+                <button type="button" id="btn-guest-checkout" class="btn-white-bordered w-100">
+                  COMPRAR COMO INVITADA
+                </button>
+                <button type="button" id="btn-register-checkout" class="btn-black-solid w-100">
+                  QUIERO REGISTRARME (10% OFF)
+                </button>
+              </div>
+
+              <!-- Mini formulario de registro desplegable -->
+              <div id="checkout-register-fields" class="checkout-register-expand" hidden>
+                <div class="form-group">
+                  <label for="checkout-reg-name">Nombre y Apellido *</label>
+                  <input type="text" id="checkout-reg-name" placeholder="Tu nombre completo" />
+                </div>
+                <div class="form-group">
+                  <label for="checkout-reg-pass">Contraseña (mín. 6 caracteres) *</label>
+                  <input type="password" id="checkout-reg-pass" placeholder="Creá tu clave" />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="checkout-reg-phone">Teléfono / WhatsApp</label>
+                    <input type="tel" id="checkout-reg-phone" placeholder="Ej: 2325 590916" />
+                  </div>
+                  <div class="form-group">
+                    <label for="checkout-reg-cp">Código Postal *</label>
+                    <input type="text" id="checkout-reg-cp" maxlength="4" placeholder="Ej: 6720" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="checkout-reg-birthday">Fecha de cumpleaños *</label>
+                  <input type="date" id="checkout-reg-birthday" />
+                </div>
+                <button type="button" id="btn-submit-checkout-register" class="btn-black-solid w-100">
+                  CREAR CUENTA Y CONTINUAR
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="checkout-bottom-nav">
+          <button type="button" class="btn-link-back" id="btn-back-to-full-cart">← Volver al carrito</button>
+        </div>
+      </div>
+
+      <!-- PASO 2: ENVÍO -->
+      <div id="checkout-step-2" class="checkout-step-panel" hidden>
+        <div class="checkout-layout-2col">
+          <div class="checkout-main-col">
+            <h3 class="checkout-section-title">Datos de Entrega y Envío</h3>
+            <div id="checkout-logged-banner" class="checkout-logged-banner" hidden></div>
+
+            <form id="shipping-address-form" class="checkout-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="ship-name">Nombre y Apellido *</label>
+                  <input type="text" id="ship-name" required placeholder="Ej: Camila Pérez" autocomplete="name" />
+                </div>
+                <div class="form-group">
+                  <label for="ship-phone">Teléfono / WhatsApp *</label>
+                  <input type="tel" id="ship-phone" required placeholder="Ej: 2325 590916" autocomplete="tel" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group cp-group">
+                  <label for="ship-cp">Código Postal *</label>
+                  <div class="input-with-button">
+                    <input type="text" id="ship-cp" required maxlength="8" placeholder="Ej: 6720" />
+                    <button type="button" id="btn-calc-ship-checkout" class="btn-black-solid">Cotizar</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="ship-city">Ciudad / Localidad *</label>
+                  <input type="text" id="ship-city" required placeholder="Ej: San Andrés de Giles" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="ship-address">Dirección (Calle, Número, Piso/Depto) *</label>
+                <input type="text" id="ship-address" required placeholder="Ej: Belgrano 123, 2B" autocomplete="street-address" />
+              </div>
+
+              <h4 class="sub-section-title">Opciones de Entrega</h4>
+              <div id="shipping-options-container" class="shipping-options-list">
+                <label class="shipping-choice-card active">
+                  <input type="radio" name="checkout-shipping-method" value="retiro" checked />
+                  <div class="shipping-choice-info">
+                    <strong>Retiro GRATIS en San Andrés de Giles</strong>
+                    <span>Local Aromoda · Coordinación inmediata por WhatsApp</span>
+                  </div>
+                  <span class="shipping-choice-price">GRATIS</span>
+                </label>
+              </div>
+
+              <p id="checkout-step2-error" class="form-feedback-error"></p>
+
+              <div class="checkout-actions-row">
+                <button type="button" class="btn-link-back" id="btn-step2-back">← Volver al paso anterior</button>
+                <button type="submit" class="btn-black-solid btn-next-step">CONTINUAR AL PAGO</button>
+              </div>
+            </form>
+          </div>
+
+          <aside class="checkout-side-col">
+            <div class="checkout-summary-card">
+              <h4 class="summary-card-title">Resumen del pedido</h4>
+              <div id="checkout-step2-items" class="checkout-mini-items"></div>
+              <div class="summary-line">
+                <span>Subtotal</span>
+                <span id="step2-subtotal">$0</span>
+              </div>
+              <div class="summary-line" id="step2-discount-row" hidden>
+                <span>Descuento</span>
+                <span id="step2-discount">-$0</span>
+              </div>
+              <div class="summary-line">
+                <span>Envío</span>
+                <span id="step2-shipping">GRATIS</span>
+              </div>
+              <div class="summary-total-line">
+                <span>Total</span>
+                <strong id="step2-total">$0</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- PASO 3: PAGO -->
+      <div id="checkout-step-3" class="checkout-step-panel" hidden>
+        <div class="checkout-layout-2col">
+          <div class="checkout-main-col">
+            <h3 class="checkout-section-title">Elegí tu Método de Pago</h3>
+            
+            <div class="payment-methods-list">
+              <!-- Opción 1: Transferencia con 10% OFF -->
+              <label class="payment-choice-card active" data-method="transferencia">
+                <div class="payment-choice-header">
+                  <input type="radio" name="checkout-payment-method" value="transferencia" checked />
+                  <div class="payment-choice-title">
+                    <strong>Transferencia Bancaria directa</strong>
+                    <span class="payment-badge-discount">10% OFF EXTRA</span>
+                  </div>
+                </div>
+                <div class="payment-choice-detail">
+                  <p>Pagando por transferencia tenés un 10% de descuento automático acumulable en tu compra.</p>
+                  <div class="bank-details-box">
+                    <p><strong>Banco:</strong> Banco Provincia / Cuenta DNI</p>
+                    <p><strong>Alias:</strong> <code>AROMODA.MODA</code></p>
+                    <p><strong>CBU:</strong> <code>0140300603713451234567</code></p>
+                    <p><strong>Titular:</strong> Aromoda Indumentaria</p>
+                    <small>Al confirmar, te compartiremos el detalle y podrás adjuntar el comprobante por WhatsApp.</small>
+                  </div>
+                </div>
+              </label>
+
+              <!-- Opción 2: Tarjeta de Crédito / Débito en cuotas -->
+              <label class="payment-choice-card" data-method="tarjeta">
+                <div class="payment-choice-header">
+                  <input type="radio" name="checkout-payment-method" value="tarjeta" />
+                  <div class="payment-choice-title">
+                    <strong>Tarjeta de Crédito / Débito</strong>
+                    <span class="payment-badge-installments">3 Y 6 CUOTAS SIN INTERÉS</span>
+                  </div>
+                </div>
+                <div class="payment-choice-detail">
+                  <p>Te enviaremos el link de pago oficial para abonar en hasta 3 y 6 cuotas fijas sin interés con todas las tarjetas bancarias.</p>
+                </div>
+              </label>
+
+              <!-- Opción 3: Efectivo al retirar -->
+              <label class="payment-choice-card" data-method="efectivo">
+                <div class="payment-choice-header">
+                  <input type="radio" name="checkout-payment-method" value="efectivo" />
+                  <div class="payment-choice-title">
+                    <strong>Efectivo al retirar</strong>
+                    <span class="payment-badge-note">Solo retiro en Giles</span>
+                  </div>
+                </div>
+                <div class="payment-choice-detail">
+                  <p>Abonás en efectivo al momento de retirar tu pedido en nuestro showroom / punto de entrega en San Andrés de Giles.</p>
+                </div>
+              </label>
+            </div>
+
+            <p id="checkout-step3-error" class="form-feedback-error"></p>
+
+            <div class="checkout-actions-row">
+              <button type="button" class="btn-link-back" id="btn-step3-back">← Volver a Envío</button>
+              <button type="button" id="btn-confirm-order" class="btn-black-solid btn-next-step">CONFIRMAR PEDIDO</button>
+            </div>
+          </div>
+
+          <aside class="checkout-side-col">
+            <div class="checkout-summary-card">
+              <h4 class="summary-card-title">Resumen de la compra</h4>
+              <div id="checkout-step3-items" class="checkout-mini-items"></div>
+              <div class="summary-line">
+                <span>Subtotal</span>
+                <span id="step3-subtotal">$0</span>
+              </div>
+              <div class="summary-line" id="step3-club-discount-row" hidden>
+                <span>Descuento Club/Cupón</span>
+                <span id="step3-club-discount">-$0</span>
+              </div>
+              <div class="summary-line" id="step3-payment-discount-row">
+                <span>10% OFF Transferencia</span>
+                <span id="step3-payment-discount">-$0</span>
+              </div>
+              <div class="summary-line">
+                <span>Envío</span>
+                <span id="step3-shipping">GRATIS</span>
+              </div>
+              <div class="summary-total-line">
+                <span>Total Final</span>
+                <strong id="step3-total">$0</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- PASO 4: CONFIRMACIÓN -->
+      <div id="checkout-step-4" class="checkout-step-panel" hidden>
+        <div class="confirmation-card">
+          <div class="conf-badge-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <span class="conf-eyebrow">¡PEDIDO REGISTRADO CON ÉXITO!</span>
+          <h2 class="conf-title">¡Muchas gracias por tu compra!</h2>
+          <p class="conf-lead">Tu número de orden es: <strong id="conf-order-id">#AM-1001</strong></p>
+          <p class="conf-sub">Para coordinar el pago, confirmar el talle y recibir la guía de despacho en tiempo récord, completá el pedido enviándolo directo a nuestro WhatsApp:</p>
+
+          <a href="#" id="conf-whatsapp-btn" class="btn-conf-whatsapp" target="_blank" rel="noopener">
+            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.52 3.48A11.936 11.936 0 0012 0C5.371 0 0 5.37 0 12c0 2.113.55 4.084 1.512 5.823L0 24l6.492-1.555A11.946 11.946 0 0012 24c6.628 0 12-5.372 12-12 0-3.214-1.296-6.223-3.48-8.52zM12 21.6c-1.906 0-3.69-.54-5.225-1.467l-.374-.223-3.83.92.975-3.737-.243-.38A8.4 8.4 0 013.6 12c0-4.623 3.753-8.376 8.4-8.376 2.243 0 4.364.88 5.943 2.465a8.303 8.303 0 012.451 5.91c0 4.623-3.753 8.4-8.394 8.4zM17.237 14.007c-.272-.136-1.615-.797-1.865-.887-.25-.09-.43-.136-.61.137-.182.273-.71.887-.873 1.07-.16.182-.32.204-.592.068-.273-.136-1.154-.423-2.2-1.354-.813-.724-1.36-1.62-1.52-1.893-.163-.273-.017-.42.12-.555.123-.124.273-.32.41-.48.137-.164.182-.273.273-.455.09-.182.045-.34-.023-.48-.068-.136-.61-1.47-.83-2.01-.217-.527-.437-.45-.61-.458l-.52-.009c-.182 0-.48.068-.73.34-.25.273-.955.934-.955 2.28 0 1.347.978 2.648 1.114 2.832.136.182 1.92 2.933 4.653 4.11.65.28 1.156.447 1.55.573.65.21 1.243.18 1.71.11.52-.08 1.615-.66 1.845-1.297.227-.637.227-1.18.16-1.296-.068-.114-.25-.182-.522-.318z" />
+            </svg>
+            ENVIAR COMPROBANTE POR WHATSAPP
+          </a>
+
+          <!-- Resumen con datos para el cliente -->
+          <div class="conf-details-card">
+            <h4 class="conf-details-title">Detalle de tu orden</h4>
+            <div id="conf-order-summary-content" class="conf-summary-content"></div>
+          </div>
+
+          <div class="conf-home-action">
+            <button type="button" class="btn-link-back" id="btn-conf-back-to-home">← Volver al catálogo principal</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- :::::::::::::: HERO :::::::::::::: -->
+  <section id="inicio" class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <span class="hero-eyebrow">Nueva Temporada SS27</span>
+      <h1>Tu dosis diaria de estilo<br><em>empieza aquí.</em></h1>
+      <p class="hero-subtitle">Prendas con diseño, calce perfecto y la calidad que buscás para tu día a día.</p>
+      <div class="hero-actions">
+        <a href="#catalog" class="btn btn-hero">Ver Colección SS27</a>
+        <a href="#categories" class="btn btn-hero-secondary">Explorar Categorías</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- :::::::::::::: CATÁLOGO & COLECCIÓN SS27 (ESTILO EXACTO REFERENCIA) :::::::::::::: -->
+  <section id="catalog" class="catalog-section">
+    <div class="container">
+
+      <!-- ENCABEZADO DEL CATÁLOGO IDÉNTICO A LA FOTO DE REFERENCIA -->
+      <div class="catalog-header">
+        <!-- Indicador rojo marca en la parte superior izquierda -->
+        <div class="catalog-indicator" aria-hidden="true"></div>
+
+        <!-- Título idéntico a la imagen de referencia -->
+        <h2 class="collection-title">~Colección SS27~</h2>
+
+        <!-- Controles con flechas < y > a la derecha -->
+        <div class="slider-controls">
+          <button id="slider-prev" class="slider-arrow" aria-label="Producto anterior" title="Anterior">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button id="slider-next" class="slider-arrow" aria-label="Producto siguiente" title="Siguiente">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros de Categorías y Switcher de Vista -->
+      <div id="categories" class="catalog-nav-bar">
+        <div class="category-list">
+          <button class="category-btn active" data-cat="all" data-category="all">Todos</button>
+          {% for categoria in categorias %}
+          <button class="category-btn" data-cat="{{ categoria.slug }}" data-category="{{ categoria.slug }}">{{ categoria.nombre }}</button>
+          {% endfor %}
+        </div>
+
+        <div class="view-switcher">
+          <button id="view-carousel" class="view-toggle-btn active" title="Modo Carrusel">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="6" width="6" height="12" rx="1" />
+              <rect x="9" y="6" width="6" height="12" rx="1" />
+              <rect x="16" y="6" width="6" height="12" rx="1" />
+            </svg>
+            <span>Carrusel</span>
+          </button>
+          <button id="view-grid" class="view-toggle-btn" title="Modo Cuadrícula">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            <span>Grilla</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CONTENEDOR PRINCIPAL DEL SLIDER DE PRODUCTOS (SOPORTA SLIDER Y GRID) -->
+      <div class="slider-wrapper">
+        <div id="product-slider" class="product-slider" aria-live="polite">
+          <!-- Renderizado dinámico vía JS -->
+        </div>
+
+        <!-- Fallback compatible para elementos que busquen product-grid -->
+        <div id="product-grid" class="product-grid" style="display: none;" aria-hidden="true"></div>
+
+        <div id="no-results" class="no-results" hidden>
+          <div class="no-results-content">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+            <p>No encontramos prendas que coincidan con tu búsqueda.</p>
+            <button id="reset-filters" class="btn btn-outline">Ver todo el catálogo</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- :::::::::::::: VISTA AISLADA DE DETALLE DE PRODUCTO (página completa) :::::::::::::: -->
+  <section id="product-modal" class="product-page hidden" aria-labelledby="modal-title">
+    <div class="product-page-inner">
+      <button id="modal-close" type="button" class="product-back-btn" aria-label="Volver al catálogo">← Volver al
+        catálogo</button>
+
+      <div class="product-layout">
+        <!-- Columna izquierda: Galería de Imágenes -->
+        <div class="modal-images">
+          <!-- Miniaturas laterales inyectadas por JS -->
+          <div id="modal-thumbs" class="product-thumbs" hidden></div>
+
+          <div id="modal-image-stage" class="modal-image-stage">
+            <button id="prev-image" class="gallery-arrow prev" type="button" aria-label="Imagen anterior">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <img id="modal-image" src="" alt="Prenda de vestir" />
+            <button id="next-image" class="gallery-arrow next" type="button" aria-label="Imagen siguiente">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Información y Compra -->
+        <div class="modal-info">
+          <span id="modal-category" class="modal-category-tag">AROMODA</span>
+          <h3 id="modal-title"></h3>
+
+          <div class="modal-price-container">
+            <div id="modal-price" class="modal-price"></div>
+            <div id="modal-tax-subtext" class="modal-tax-subtext"></div>
+            <div id="modal-installments" class="modal-installments"></div>
+          </div>
+
+          <p id="modal-description" class="modal-description"></p>
+
+          <!-- Selector de Talle con Pills Interactivas -->
+          <div class="selector-group">
+            <label class="selector-label">
+              <span>Talle:</span>
+              <a href="#guia-talle" class="size-guide-link" data-info-link="guia-talle">Ver guía de talles</a>
+            </label>
+            <div id="modal-sizes-container" class="pill-group">
+              <!-- Botones de talle inyectados por JS -->
+            </div>
+            <!-- Input oculto para mantener compatibilidad -->
+            <select id="modal-size-select" hidden aria-label="Selector de talle"></select>
+          </div>
+
+          <!-- Selector de Color con Pills Interactivas -->
+          <div class="selector-group">
+            <label class="selector-label">Color:</label>
+            <div id="modal-colors-container" class="pill-group">
+              <!-- Botones de color inyectados por JS -->
+            </div>
+            <select id="modal-color-select" hidden aria-label="Selector de color"></select>
+          </div>
+
+          <!-- Selector de Cantidad -->
+          <div class="selector-group">
+            <label class="selector-label" for="modal-quantity">Cantidad:</label>
+            <div class="quantity-stepper">
+              <button type="button" id="qty-minus" aria-label="Disminuir cantidad">-</button>
+              <input type="number" id="modal-quantity" min="1" max="10" value="1" readonly />
+              <button type="button" id="qty-plus" aria-label="Aumentar cantidad">+</button>
+            </div>
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="modal-actions">
+            <button id="add-to-cart-btn" class="btn btn-primary" type="button">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M6 6h15l-1.5 9h-13z"></path>
+                <circle cx="9" cy="20" r="1.5"></circle>
+                <circle cx="18" cy="20" r="1.5"></circle>
+              </svg>
+              Agregar al carrito
+            </button>
+            <button id="buy-now-btn" class="btn btn-outline" type="button">
+              Comprar ahora
+            </button>
+          </div>
+
+          <!-- Bloque Compartir / Pedir como regalo -->
+          <div class="share-gift-section">
+            <span class="share-gift-text">¿Y si se lo pedís a alguien?</span>
+            <button type="button" id="btn-share-whatsapp" class="share-gift-btn">
+              <svg class="whatsapp-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+              </svg>
+              Compartir
+            </button>
+          </div>
+
+          <!-- Calculador de Envíos -->
+          <div class="shipping-calculator">
+            <label for="modal-cp">Calcular costo de envío:</label>
+            <div class="cp-input-group">
+              <input type="text" id="modal-cp" maxlength="8" placeholder="Tu código postal (ej: 1425)" />
+              <button type="button" id="modal-calc-shipping">Calcular</button>
+            </div>
+            <p id="modal-shipping-result" class="shipping-result"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- También te puede gustar -->
+      <div id="modal-similar-products" class="similar-products">
+        <h4>También te puede gustar</h4>
+        <div class="similar-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- :::::::::::::: CLUB AROMODA: REGISTRO / LOGIN / MI CUENTA :::::::::::::: -->
+  <div id="newsletter-popup" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="newsletter-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content newsletter-content club-content">
+      <button id="newsletter-close" class="modal-close-icon" aria-label="Cerrar">
+        <svg width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" viewBox="0 0 24 24">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+
+      <!-- Vista: Registro / Login -->
+      <div id="club-auth-view">
+        <div class="newsletter-icon-badge">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c5a36a" stroke-width="2">
+            <path d="M20 12v10H4V12" />
+            <rect x="2" y="7" width="20" height="5" />
+            <path d="M12 22V7" />
+            <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />
+          </svg>
+        </div>
+        <h2 id="newsletter-title">Club Aromoda</h2>
+        <p>10% OFF en tu primera compra, historial de pedidos y novedades antes que nadie.</p>
+
+        <div class="club-tabs" role="tablist">
+          <button type="button" class="club-tab active" data-club-tab="registro" role="tab">Crear Cuenta y recibir 10%
+            OFF</button>
+          <button type="button" class="club-tab" data-club-tab="login" role="tab">Iniciar Sesión</button>
+        </div>
+
+        <form id="club-register-form" class="club-form" autocomplete="on" novalidate>
+          <input type="text" id="reg-nombre" required placeholder="Nombre y Apellido" aria-label="Nombre y Apellido"
+            autocomplete="name" />
+          <input type="email" id="reg-email" required placeholder="Email" aria-label="Email" autocomplete="email" />
+          <input type="password" id="reg-password" required minlength="6" placeholder="Contraseña (mín. 6 caracteres)"
+            aria-label="Contraseña" autocomplete="new-password" />
+          <input type="tel" id="reg-telefono" placeholder="Teléfono / WhatsApp (opcional)" aria-label="Teléfono"
+            autocomplete="tel" />
+          <div class="club-row">
+            <label class="club-field" for="reg-cumple"><span>Fecha de cumpleaños</span>
+              <input type="date" id="reg-cumple" required />
+            </label>
+            <label class="club-field" for="reg-cp"><span>Código postal</span>
+              <input type="text" id="reg-cp" required inputmode="numeric" maxlength="4" placeholder="Ej: 6720" />
+            </label>
+          </div>
+          <p id="reg-edad" class="club-age" hidden></p>
+          <button type="submit" class="btn btn-primary">Crear cuenta y quiero mi 10% OFF</button>
+        </form>
+
+        <form id="club-login-form" class="club-form" autocomplete="on" hidden novalidate>
+          <input type="email" id="login-email" required placeholder="Email" aria-label="Email" autocomplete="email" />
+          <input type="password" id="login-password" required placeholder="Contraseña" aria-label="Contraseña"
+            autocomplete="current-password" />
+          <button type="submit" class="btn btn-primary">Ingresar</button>
+        </form>
+      </div>
+
+      <!-- Vista: Mi Cuenta -->
+      <div id="club-account-view" hidden>
+        <span class="club-eyebrow">Mi cuenta</span>
+        <h2 id="account-name">Hola</h2>
+        <div id="account-benefit" class="club-benefit"></div>
+        <dl class="club-data">
+          <div>
+            <dt>Email</dt>
+            <dd id="account-email"></dd>
+          </div>
+          <div>
+            <dt>Cumpleaños</dt>
+            <dd id="account-birthday"></dd>
+          </div>
+          <div>
+            <dt>Edad</dt>
+            <dd id="account-age"></dd>
+          </div>
+          <div>
+            <dt>Código postal</dt>
+            <dd id="account-cp"></dd>
+          </div>
+        </dl>
+        <h3 class="club-subtitle">Historial de Compras</h3>
+        <div id="account-orders" class="club-orders"></div>
+        <button type="button" id="account-logout" class="btn btn-outline club-logout">Cerrar sesión</button>
+      </div>
+
+      <p id="newsletter-msg" class="msg"></p>
+    </div>
+  </div>
+
+  <!-- :::::::::::::: BARRA DE BENEFICIOS (ESTILO EDITORIAL MINIMALISTA) :::::::::::::: -->
+  <section class="trust-badges">
+    <div class="trust-badges-inner">
+      <!-- Item 1: Envíos -->
+      <div class="trust-item">
+        <svg class="trust-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="3" width="15" height="13"></rect>
+          <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+          <circle cx="5.5" cy="18.5" r="2.5"></circle>
+          <circle cx="18.5" cy="18.5" r="2.5"></circle>
+        </svg>
+        <div class="trust-text">
+          <strong class="trust-title">ENVÍO GRATIS</strong>
+          <span class="trust-desc">En compras superiores a $80.000</span>
+        </div>
+      </div>
+
+      <!-- Item 2: Cuotas -->
+      <div class="trust-item">
+        <svg class="trust-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <line x1="2" y1="10" x2="22" y2="10"></line>
+        </svg>
+        <div class="trust-text">
+          <strong class="trust-title">PAGÁ EN CUOTAS SIN INTERÉS</strong>
+          <span class="trust-desc">Con todos los medios de pago</span>
+        </div>
+      </div>
+
+      <!-- Item 3: Cambios -->
+      <div class="trust-item">
+        <svg class="trust-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+        <div class="trust-text">
+          <strong class="trust-title">CAMBIOS Y DEVOLUCIONES</strong>
+          <span class="trust-desc">Hasta 30 días después de tu compra</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- :::::::::::::: FOOTER :::::::::::::: -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <!-- Columna 1: Marca, frase y redes -->
+      <div class="footer-col footer-col-brand">
+        <a href="#inicio" class="logo-footer footer-logo" aria-label="Logo Aromoda footer">
+          <span class="footer-logo-am">AM</span>
+          <span class="footer-logo-text">AROMODA</span>
+        </a>
+        <p class="footer-desc">Moda femenina urbana diseñada para empoderar tu estilo cotidiano con comodidad y elegancia.</p>
+        <div class="footer-social-wrap">
+          <span class="footer-social-title">SEGUINOS EN REDES:</span>
+          <nav class="social-links" aria-label="Redes sociales">
+            <a href="https://www.instagram.com/aromoda65" target="_blank" rel="noopener">Instagram</a>
+            <span class="social-sep">|</span>
+            <a href="https://www.facebook.com/aromodaaromoda" target="_blank" rel="noopener">Facebook</a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Columna 2: TIENDA -->
+      <div class="footer-col footer-col-nav">
+        <h4 class="footer-title">TIENDA</h4>
+        <ul class="footer-links">
+          <li><a href="#sobre-nosotros" data-info-link="sobre-nosotros">Sobre Nosotros</a></li>
+          <li><a href="#nuestra-historia" data-info-link="nuestra-historia">Nuestra Historia</a></li>
+          <li><a href="#consejos-cuidado" data-info-link="consejos-cuidado">Consejos de Cuidado</a></li>
+        </ul>
+      </div>
+
+      <!-- Columna 3: AYUDA & POLÍTICAS -->
+      <div class="footer-col footer-col-nav">
+        <h4 class="footer-title">AYUDA &amp; POLÍTICAS</h4>
+        <ul class="footer-links">
+          <li><a href="#guia-talle" class="btn-link" data-info-link="guia-talle">Guía de Talles</a></li>
+          <li><a href="#politicas-devolucion" class="btn-link" data-info-link="politicas-devolucion">Políticas de Devolución</a></li>
+          <li><a href="https://wa.me/5492325590916" target="_blank" rel="noopener">Atención por WhatsApp</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <small>© 2026 AROMODA · Todos los derechos reservados · San Andrés de Giles, Buenos Aires, Argentina</small>
+    </div>
+  </footer>
+
+
+  <!-- :::::::::::::: ASISTENTE AROMODA (CHAT IA FLOTANTE) :::::::::::::: -->
+  <div id="ai-chat-widget" class="ai-chat-widget">
+    <!-- Ventana de Chat (oculta por defecto) -->
+    <div id="ai-chat-window" class="ai-chat-window" role="dialog" aria-labelledby="ai-chat-title" aria-modal="false" hidden>
+      <!-- Cabecera del Chat -->
+      <header class="ai-chat-header">
+        <div class="ai-header-info">
+          <span class="ai-avatar" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+            </svg>
+          </span>
+          <div class="ai-header-text">
+            <h3 id="ai-chat-title" class="ai-chat-title">ASISTENTE AROMODA</h3>
+            <span class="ai-status"><span class="ai-status-dot"></span> Online</span>
+          </div>
+        </div>
+        <div class="ai-header-actions">
+          <a href="https://wa.me/5492325590916" target="_blank" rel="noopener" class="ai-wa-shortcut" title="Hablar con una persona por WhatsApp" aria-label="Hablar por WhatsApp">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.52 3.48A11.936 11.936 0 0012 0C5.371 0 0 5.37 0 12c0 2.113.55 4.084 1.512 5.823L0 24l6.492-1.555A11.946 11.946 0 0012 24c6.628 0 12-5.372 12-12 0-3.214-1.296-6.223-3.48-8.52zM12 21.6c-1.906 0-3.69-.54-5.225-1.467l-.374-.223-3.83.92.975-3.737-.243-.38A8.4 8.4 0 013.6 12c0-4.623 3.753-8.376 8.4-8.376 2.243 0 4.364.88 5.943 2.465a8.303 8.303 0 012.451 5.91c0 4.623-3.753 8.4-8.394 8.4zM17.237 14.007c-.272-.136-1.615-.797-1.865-.887-.25-.09-.43-.136-.61.137-.182.273-.71.887-.873 1.07-.16.182-.32.204-.592.068-.273-.136-1.154-.423-2.2-1.354-.813-.724-1.36-1.62-1.52-1.893-.163-.273-.017-.42.12-.555.123-.124.273-.32.41-.48.137-.164.182-.273.273-.455.09-.182.045-.34-.023-.48-.068-.136-.61-1.47-.83-2.01-.217-.527-.437-.45-.61-.458l-.52-.009c-.182 0-.48.068-.73.34-.25.273-.955.934-.955 2.28 0 1.347.978 2.648 1.114 2.832.136.182 1.92 2.933 4.653 4.11.65.28 1.156.447 1.55.573.65.21 1.243.18 1.71.11.52-.08 1.615-.66 1.845-1.297.227-.637.227-1.18.16-1.296-.068-.114-.25-.182-.522-.318z" />
+            </svg>
+            <span>WhatsApp</span>
+          </a>
+          <button type="button" id="ai-chat-close" class="ai-chat-close-btn" aria-label="Cerrar chat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Cuerpo de Mensajes -->
+      <div id="ai-chat-messages" class="ai-chat-messages">
+        <!-- Mensaje de bienvenida inicial -->
+        <div class="ai-msg ai-msg--bot">
+          <div class="ai-bubble">
+            ¡Hola! Soy tu <strong>Asistente Virtual de Aromoda</strong> ✨ ¿En qué puedo asesorarte hoy con tu compra, talles o envíos?
+          </div>
+        </div>
+
+        <!-- Chips de consulta rápida -->
+        <div class="ai-quick-chips">
+          <button type="button" class="ai-chip" data-query="¿Cómo saber qué talle me corresponde en las prendas?">📏 Ayuda con mi talle</button>
+          <button type="button" class="ai-chip" data-query="¿Cómo son los envíos a todo el país y las cuotas sin interés?">🚚 Envíos y cuotas</button>
+          <button type="button" class="ai-chip" data-query="¿Qué prendas me recomendás para armar un look elegante y cómodo?">👗 Recomendame un look</button>
+        </div>
+      </div>
+
+      <!-- Indicador visual Escribiendo... -->
+      <div id="ai-typing-indicator" class="ai-typing-indicator" hidden>
+        <span class="ai-typing-text">Asistente escribiendo</span>
+        <span class="ai-dots">
+          <span>.</span><span>.</span><span>.</span>
+        </span>
+      </div>
+
+      <!-- Pie del Chat / Formulario -->
+      <form id="ai-chat-form" class="ai-chat-footer">
+        <input type="text" id="ai-chat-input" placeholder="Preguntame sobre talles, looks, envíos..." autocomplete="off" aria-label="Escribe tu mensaje para el asistente" />
+        <button type="submit" id="ai-chat-send" class="ai-chat-send-btn" aria-label="Enviar mensaje">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- Burbuja Flotante Disparadora -->
+    <button type="button" id="ai-chat-toggle" class="ai-chat-toggle" aria-label="Abrir asistente de compras con IA" aria-expanded="false">
+      <span class="ai-toggle-sparkle" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+        </svg>
+      </span>
+      <span class="ai-toggle-label">Asistente IA</span>
+    </button>
+  </div>
+
+  <!-- :::::::::::::: BOTÓN FLOTANTE WHATSAPP :::::::::::::: -->
+  <a href="https://wa.me/5492325590916" target="_blank" class="whatsapp-float" aria-label="Contactar por WhatsApp" title="WhatsApp oficial">
+    <svg fill="white" viewBox="0 0 24 24" width="24" height="24">
+      <path
+        d="M20.52 3.48A11.936 11.936 0 0012 0C5.371 0 0 5.37 0 12c0 2.113.55 4.084 1.512 5.823L0 24l6.492-1.555A11.946 11.946 0 0012 24c6.628 0 12-5.372 12-12 0-3.214-1.296-6.223-3.48-8.52zM12 21.6c-1.906 0-3.69-.54-5.225-1.467l-.374-.223-3.83.92.975-3.737-.243-.38A8.4 8.4 0 013.6 12c0-4.623 3.753-8.376 8.4-8.376 2.243 0 4.364.88 5.943 2.465a8.303 8.303 0 012.451 5.91c0 4.623-3.753 8.4-8.394 8.4zM17.237 14.007c-.272-.136-1.615-.797-1.865-.887-.25-.09-.43-.136-.61.137-.182.273-.71.887-.873 1.07-.16.182-.32.204-.592.068-.273-.136-1.154-.423-2.2-1.354-.813-.724-1.36-1.62-1.52-1.893-.163-.273-.017-.42.12-.555.123-.124.273-.32.41-.48.137-.164.182-.273.273-.455.09-.182.045-.34-.023-.48-.068-.136-.61-1.47-.83-2.01-.217-.527-.437-.45-.61-.458l-.52-.009c-.182 0-.48.068-.73.34-.25.273-.955.934-.955 2.28 0 1.347.978 2.648 1.114 2.832.136.182 1.92 2.933 4.653 4.11.65.28 1.156.447 1.55.573.65.21 1.243.18 1.71.11.52-.08 1.615-.66 1.845-1.297.227-.637.227-1.18.16-1.296-.068-.114-.25-.182-.522-.318z" />
+    </svg>
+  </a>
+
+  <script src="{% static 'js/script.js' %}"></script>
+</body>
+
+</html>
