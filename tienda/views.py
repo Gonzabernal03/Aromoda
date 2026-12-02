@@ -9,6 +9,7 @@ import urllib.request
 import urllib.error
 import ssl
 import re
+import requests
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from django.contrib.auth import authenticate, login, logout
@@ -246,6 +247,9 @@ def api_newsletter(request):
 logger = logging.getLogger(__name__)
 
 MICORREO_BASE_URL = 'https://api.correoargentino.com.ar/micorreo/v1'
+GEOREF_LOCALIDADES_URL = 'https://apis.datos.gob.ar/georef/api/localidades'
+GEOREF_PROVINCIAS_URL = 'https://apis.datos.gob.ar/georef/api/provincias'
+GEOREF_TIMEOUT = 3.5
 ENVIO_GRATIS_DESDE = 80000
 PESO_POR_PRENDA_KG = 0.45
 PESO_EMPAQUE_KG = 0.15
@@ -267,6 +271,105 @@ PLAZOS = {
     1: (1, 3), 2: (2, 4), 3: (3, 5), 4: (4, 7), 5: (5, 9),
 }
 
+ZONA_NOMBRES = {
+    1: 'Zona Local / Cercana',
+    2: 'AMBA / Buenos Aires',
+    3: 'Centro / Litoral',
+    4: 'Interior (NOA / NEA / Cuyo)',
+    5: 'Patagonia',
+}
+
+# Referencias de localidades frecuentes para enriquecer la búsqueda en Georef por CP
+_CP_LOCALIDADES = {
+    '6720': ('San Andrés de Giles', 'Buenos Aires'),
+    '6700': ('Luján', 'Buenos Aires'),
+    '6600': ('Mercedes', 'Buenos Aires'),
+    '6620': ('Chivilcoy', 'Buenos Aires'),
+    '6740': ('Chacabuco', 'Buenos Aires'),
+    '6000': ('Junín', 'Buenos Aires'),
+    '2760': ('San Antonio de Areco', 'Buenos Aires'),
+    '2700': ('Pergamino', 'Buenos Aires'),
+    '1900': ('La Plata', 'Buenos Aires'),
+    '7600': ('Mar del Plata', 'Buenos Aires'),
+    '8000': ('Bahía Blanca', 'Buenos Aires'),
+    '2000': ('Rosario', 'Santa Fe'),
+    '3000': ('Santa Fe', 'Santa Fe'),
+    '5000': ('Córdoba', 'Córdoba'),
+    '5500': ('Mendoza', 'Mendoza'),
+    '5400': ('San Juan', 'San Juan'),
+    '5700': ('San Luis', 'San Luis'),
+    '4000': ('San Miguel de Tucumán', 'Tucumán'),
+    '4400': ('Salta', 'Salta'),
+    '4600': ('San Salvador de Jujuy', 'Jujuy'),
+    '3100': ('Paraná', 'Entre Ríos'),
+    '3300': ('Posadas', 'Misiones'),
+    '3400': ('Corrientes', 'Corrientes'),
+    '3500': ('Resistencia', 'Chaco'),
+    '3600': ('Formosa', 'Formosa'),
+    '6300': ('Santa Rosa', 'La Pampa'),
+    '8300': ('Neuquén', 'Neuquén'),
+    '8400': ('San Carlos de Bariloche', 'Río Negro'),
+    '8500': ('Viedma', 'Río Negro'),
+    '9100': ('Trelew', 'Chubut'),
+    '9000': ('Comodoro Rivadavia', 'Chubut'),
+    '9400': ('Río Gallegos', 'Santa Cruz'),
+    '9410': ('Ushuaia', 'Tierra del Fuego'),
+}
+
+
+def _inferir_provincia_por_cp(cp):
+    """Mapea un código postal argentino de 4 dígitos a su provincia aproximada."""
+    n = int(cp)
+    if 1000 <= n <= 1499:
+        return 'Ciudad Autónoma de Buenos Aires'
+    if (1600 <= n <= 1999) or (2700 <= n <= 2999) or (6000 <= n <= 6299) or (6400 <= n <= 8199):
+        return 'Buenos Aires'
+    if (2000 <= n <= 2699) or (3000 <= n <= 3099) or (3560 <= n <= 3599):
+        return 'Santa Fe'
+    if 3100 <= n <= 3299:
+        return 'Entre Ríos'
+    if 3300 <= n <= 3399:
+        return 'Misiones'
+    if 3400 <= n <= 3499:
+        return 'Corrientes'
+    if 3500 <= n <= 3559 or 3700 <= n <= 3799:
+        return 'Chaco'
+    if 3600 <= n <= 3699:
+        return 'Formosa'
+    if 4000 <= n <= 4199:
+        return 'Tucumán'
+    if 4200 <= n <= 4399:
+        return 'Santiago del Estero'
+    if 4400 <= n <= 4599:
+        return 'Salta'
+    if 4600 <= n <= 4699:
+        return 'Jujuy'
+    if 4700 <= n <= 4799:
+        return 'Catamarca'
+    if 5000 <= n <= 5299 or 5800 <= n <= 5999:
+        return 'Córdoba'
+    if 5300 <= n <= 5399:
+        return 'La Rioja'
+    if 5400 <= n <= 5499:
+        return 'San Juan'
+    if 5500 <= n <= 5699:
+        return 'Mendoza'
+    if 5700 <= n <= 5799:
+        return 'San Luis'
+    if 6300 <= n <= 6399:
+        return 'La Pampa'
+    if 8200 <= n <= 8399:
+        return 'Neuquén'
+    if 8400 <= n <= 8599:
+        return 'Río Negro'
+    if 9000 <= n <= 9299:
+        return 'Chubut'
+    if 9300 <= n <= 9409:
+        return 'Santa Cruz'
+    if 9410 <= n <= 9499:
+        return 'Tierra del Fuego'
+    return 'Buenos Aires'
+
 
 def _zona_por_cp(cp):
     """Zona tarifaria aproximada según CP de destino (origen 6720)."""
@@ -275,11 +378,85 @@ def _zona_por_cp(cp):
         return 1
     if 1000 <= n <= 1999 or 6000 <= n <= 7999 or 2700 <= n <= 2999:
         return 2
-    if 2000 <= n <= 3299 or 5000 <= n <= 5999 or 6300 <= n <= 6399 or 3100 <= n <= 3299:
+    if 2000 <= n <= 3299 or 5000 <= n <= 5999 or 6300 <= n <= 6399:
         return 3
-    if 8000 <= n <= 8999 or 9000 <= n <= 9999:
+    if 8000 <= n <= 9999:
         return 5
     return 4
+
+
+def _zona_por_provincia(provincia, cp):
+    """Determina la zona tarifaria (1..5) combinando la provincia validada y el CP."""
+    n = int(cp)
+    prov = (provincia or '').lower()
+    if 'buenos aires' in prov and 'autónoma' not in prov and 'autonoma' not in prov:
+        if 6500 <= n <= 6799:
+            return 1
+        return 2
+    if 'autónoma' in prov or 'autonoma' in prov or 'caba' in prov:
+        return 2
+    if any(k in prov for k in ('santa fe', 'córdoba', 'cordoba', 'entre ríos', 'entre rios', 'la pampa')):
+        return 3
+    if any(k in prov for k in ('neuquén', 'neuquen', 'río negro', 'rio negro', 'chubut', 'santa cruz', 'tierra del fuego')):
+        return 5
+    if prov:
+        return 4
+    return _zona_por_cp(cp)
+
+
+def _consultar_georef(cp, localidad_param=''):
+    """
+    Consulta en vivo la API oficial Argentina Georef (datos.gob.ar) con timeout corto.
+    Si la API externa demora o falla, devuelve un fallback limpio sin romper la cotización.
+    """
+    loc_hint, prov_hint = _CP_LOCALIDADES.get(cp, ('', _inferir_provincia_por_cp(cp)))
+    loc_busqueda = (localidad_param or loc_hint).strip()
+
+    try:
+        if loc_busqueda:
+            params = {'nombre': loc_busqueda, 'max': 1}
+            if not localidad_param and prov_hint:
+                params['provincia'] = prov_hint
+            resp = requests.get(GEOREF_LOCALIDADES_URL, params=params, timeout=GEOREF_TIMEOUT)
+            resp.raise_for_status()
+            locs = resp.json().get('localidades') or []
+            if locs:
+                item = locs[0]
+                return {
+                    'localidad': item.get('nombre', loc_busqueda),
+                    'provincia': (item.get('provincia') or {}).get('nombre', prov_hint),
+                    'georef_id': item.get('id'),
+                    'georef_validado': True,
+                    'fuente_geo': 'georef',
+                }
+
+        # Si no hay localidad puntual para ese CP, validamos la provincia oficial en Georef
+        resp = requests.get(
+            GEOREF_PROVINCIAS_URL,
+            params={'nombre': prov_hint, 'max': 1},
+            timeout=GEOREF_TIMEOUT,
+        )
+        resp.raise_for_status()
+        provs = resp.json().get('provincias') or []
+        if provs:
+            item = provs[0]
+            return {
+                'localidad': loc_busqueda or '',
+                'provincia': item.get('nombre', prov_hint),
+                'georef_id': item.get('id'),
+                'georef_validado': True,
+                'fuente_geo': 'georef',
+            }
+    except (requests.RequestException, ValueError, KeyError) as exc:
+        logger.warning('Georef no disponible para CP %s, usando fallback local: %s', cp, exc)
+
+    return {
+        'localidad': loc_busqueda or '',
+        'provincia': prov_hint,
+        'georef_id': None,
+        'georef_validado': False,
+        'fuente_geo': 'fallback_cp',
+    }
 
 
 def _calcular_paquete(cantidad):
@@ -307,8 +484,8 @@ def _tarifa_fallback(zona, peso_kg):
     return base
 
 
-def _cotizar_fallback(cp, paquete):
-    zona = _zona_por_cp(cp)
+def _cotizar_fallback(cp, paquete, zona=None):
+    zona = zona or _zona_por_cp(cp)
     base = _tarifa_fallback(zona, paquete['peso_kg'])
     dmin, dmax = PLAZOS[zona]
     return [
@@ -405,11 +582,14 @@ def api_cotizar_envio(request):
         except Exception:
             params = request.POST.dict()
 
-    cp = ''.join(ch for ch in str(params.get('cp_destino', '')) if ch.isdigit())
+    cp_raw = params.get('cp') or params.get('cp_destino') or ''
+    cp = ''.join(ch for ch in str(cp_raw) if ch.isdigit())
     # Soporta CPA (ej: B6720ABC) tomando solo los 4 dígitos
     cp = cp[:4]
     if len(cp) != 4:
         return JsonResponse({'status': 'error', 'message': 'Código postal inválido (4 dígitos).'}, status=400)
+
+    localidad_param = str(params.get('localidad', '') or '').strip()
 
     try:
         cantidad = max(1, int(float(params.get('cantidad_prendas', 1))))
@@ -417,12 +597,16 @@ def api_cotizar_envio(request):
     except (TypeError, ValueError):
         return JsonResponse({'status': 'error', 'message': 'Parámetros inválidos.'}, status=400)
 
+    geo = _consultar_georef(cp, localidad_param)
+    zona = _zona_por_provincia(geo['provincia'], cp)
+    zona_nombre = ZONA_NOMBRES.get(zona, 'Interior')
+
     paquete = _calcular_paquete(cantidad)
     opciones = _cotizar_micorreo(cp, paquete)
     fuente = 'micorreo'
     if not opciones:
-        opciones = _cotizar_fallback(cp, paquete)
-        fuente = 'tarifario'
+        opciones = _cotizar_fallback(cp, paquete, zona=zona)
+        fuente = 'georef_tarifario' if geo['georef_validado'] else 'tarifario'
 
     gratis = subtotal >= ENVIO_GRATIS_DESDE
     for o in opciones:
@@ -439,10 +623,21 @@ def api_cotizar_envio(request):
             'plazo_min': 1, 'plazo_max': 2,
         })
 
+    destino_partes = [p for p in (geo['localidad'], geo['provincia']) if p]
+    destino_texto = ', '.join(destino_partes) if destino_partes else f'CP {cp}'
+
     return JsonResponse({
         'status': 'ok',
         'fuente': fuente,
+        'cp': cp,
         'cp_destino': cp,
+        'localidad': geo['localidad'],
+        'provincia': geo['provincia'],
+        'destino_texto': destino_texto,
+        'zona': zona,
+        'zona_nombre': zona_nombre,
+        'georef_validado': geo['georef_validado'],
+        'georef_id': geo['georef_id'],
         'paquete': paquete,
         'envio_gratis': gratis,
         'opciones': opciones,

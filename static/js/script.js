@@ -715,7 +715,17 @@ function renderShippingOptions(data) {
     persistShipping();
   }
   modalShippingResult.style.color = '#222';
-  modalShippingResult.innerHTML = data.opciones.map(o => `
+  const destinoLabel = data.destino_texto || [data.localidad, data.provincia].filter(Boolean).join(', ') || `CP ${data.cp_destino}`;
+  const zonaInfo = data.zona_nombre ? ` · ${data.zona_nombre}` : '';
+  const georefBadge = data.georef_validado
+    ? '<span style="margin-left:6px;padding:1px 6px;border-radius:10px;background:#e8f5e9;color:#1b5e20;font-size:0.7rem;font-weight:600;">Georef ✓</span>'
+    : '';
+  const destinoBanner = `
+    <div style="font-size:0.8rem;color:#444;background:#f8f7f5;border:1px solid #e5e2dc;border-radius:6px;padding:6px 10px;margin-top:6px;">
+      Destino: <strong>${destinoLabel}</strong>${zonaInfo}${georefBadge}
+    </div>
+  `;
+  modalShippingResult.innerHTML = destinoBanner + data.opciones.map(o => `
     <label style="display:flex; gap:8px; align-items:center; padding:8px 10px; border:1px solid #ddd; border-radius:6px; margin-top:6px; cursor:pointer;">
       <input type="radio" name="shipping-option" value="${o.id}" ${keep && keep.id === o.id ? 'checked' : ''} />
       <span style="flex:1; font-size:0.85rem;"><strong>${o.nombre}</strong>${plazoText(o) ? `<br><small style="color:#666;">${plazoText(o)}</small>` : ''}</span>
