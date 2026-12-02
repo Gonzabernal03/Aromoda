@@ -1,204 +1,265 @@
-# 👗 Aromoda — Plataforma E-Commerce Full-Stack
+# 👗 AROMODA — Plataforma E-Commerce Full-Stack
 ### Trabajo Final Individual (TF)
 
 ---
 
-## 📌 Encabezado Institucional
+## 📌 Información Institucional
 
-* **Proyecto:** Plataforma Web de Comercio Electrónico y Gestión de Catálogo — *Aromoda*
+* **Proyecto:** Plataforma Web de Comercio Electrónico y Gestión de Catálogo — *AROMODA*
 * **Tipo de Entrega:** Trabajo Final Individual (TF)
-* **Autor / Alumno:** Gonzalo Bernal
-* **Tecnologías Centrales:** Python, Django, PostgreSQL, Docker & Docker Compose, JavaScript (ES6+), HTML5 / CSS3
-* **Año Académico:** 2026
+* **Autor:** Gonzalo Bernal
+* **Stack Principal:** Python · Django · PostgreSQL 16 (Docker) / SQLite (Local) · WhiteNoise · Gunicorn · Pillow · HTML5 / CSS3 / JavaScript (ES6+)
+* **Año:** 2026
 
 ---
 
-## 📖 Descripción del Proyecto y Contexto
+## 📖 Descripción del Proyecto y Arquitectura
 
-**Aromoda** es un emprendimiento de indumentaria femenina enfocado en el diseño contemporáneo y la moda urbana accesible. Históricamente, el negocio canalizaba sus ventas y consultas de forma manual a través de redes sociales y mensajería instantánea, lo que conllevaba dificultades recurrentes: catálogos desactualizados, pérdida de consultas por demoras en la atención, falta de visibilidad del stock real y fricciones al momento de consolidar los pedidos.
+**AROMODA** es una plataforma de comercio electrónico full-stack desarrollada para un emprendimiento real de indumentaria femenina con base en San Andrés de Giles (Buenos Aires, Argentina, CP `6720`). El sistema digitaliza el catálogo de prendas, controla el inventario con alertas proactivas y validación transaccional de stock, calcula envíos según ubicación validada en vivo y combina atención automatizada por Inteligencia Artificial y canal WhatsApp.
 
-El presente proyecto final resuelve esta problemática mediante el diseño e implementación de una **plataforma web integral de comercio electrónico full-stack**. El sistema digitaliza la totalidad del catálogo de prendas, automatiza el cálculo de subtotales y promociones, permite una gestión ágil del inventario desde un panel administrativo robusto y optimiza la conversión comercial mediante un flujo de checkout con cierre asistido a través de la **API de WhatsApp**.
+### Arquitectura (Django MVT + Capa de Servicios)
 
----
-
-## ✨ Funcionalidades Principales
-
-### 🛍️ Experiencia de Usuario (Storefront)
-* **Catálogo Dinámico e Interactivo:** Presentación moderna de productos de temporada (Colección SS27) en modalidades de visualización tipo Carrusel y Grilla (*Grid*).
-* **Filtrado por Categorías en Tiempo Real:** Barra de navegación dinámica que sincroniza automáticamente con las categorías registradas en la base de datos de Django (Buzos, Musculosas, Pantalones, Remeras, Shorts, etc.), sin necesidad de recargar la aplicación ni hardcodear etiquetas.
-* **Buscador en Vivo:** Filtrado predictivo por nombre y descripción de prendas mientras el usuario escribe.
-* **Ficha Técnica y Vista de Producto:** Vista detallada de cada prenda con selector de talles, colores, galería fotográfica interactiva (*zoom* y hover), cálculo estimado de cuotas bancarias y tabla interactiva de guía de talles.
-* **Carrito de Compras Persistente:** *Drawer* lateral interactivo y vista de checkout con persistencia local (`localStorage`), control dinámico de cantidades, cálculo de envío gratuito por umbral de compra y aplicación de cupones de descuento.
-* **Cierre de Pedidos vía WhatsApp:** Generación automatizada de un mensaje estructurado y codificado con el detalle de prendas, talles, colores, total liquidado y datos de envío, derivando al cliente de forma fluida a la línea oficial de ventas para concretar el cobro y entrega.
-* **Club Aromoda (Fidelización):** Módulo de registro e inicio de sesión de clientas para acceder a un 10% de descuento de bienvenida en la primera compra, historial de compras y beneficios por fecha de cumpleaños.
-* **Cotizador de Envíos:** Integración con la lógica tarifaria de Correo Argentino (*MiCorreo*) para calcular el costo de entrega a sucursal o domicilio en base al código postal y peso acumulado del pedido.
-* **Asistente Virtual con IA:** Chat interactivo contextual de atención que asiste a las clientas respondiendo dudas sobre stock, combinaciones, cuidados y recomendaciones de estilo.
-
-### ⚙️ Panel de Gestión y Control (Backend / Admin)
-* **Gestión Integral de Catálogo:** Creación, modificación y baja de productos, control de stock disponible, precios promocionales y badges de destaque (`NEW IN`, `30% OFF`, `MÁS VENDIDO`, `AGOTADO`).
-* **Categorización Dinámica:** Alta y baja de categorías con generación automática de *slugs* limpios (`django.utils.text.slugify`).
-* **Sincronización Automática:** El modelo garantiza la consistencia bidireccional entre la relación relacional de clave foránea (`ForeignKey`) y el descriptor textual de categoría.
-* **Gestión de Clientas y Métricas:** Visualización de suscriptoras al newsletter, perfiles registrados, pedidos históricos y exportación de bases de datos a planillas de cálculo (formato CSV/Excel con codificación UTF-8 BOM).
-
----
-
-## 🏛️ Arquitectura y Stack Tecnológico
-
-El proyecto fue concebido bajo un enfoque de desarrollo modular, limpio y desacoplado, priorizando la confiabilidad, la seguridad y la portabilidad:
-
-```
-┌────────────────────────────────────────────────────────┐
-│                   CLIENTE / NAVEGADOR                  │
-│       HTML5 Semántico · CSS3 Modular · JavaScript ES6+  │
-└───────────────────────────▲────────────────────────────┘
-                            │ HTTP / JSON API
-┌───────────────────────────▼────────────────────────────┐
-│              BACKEND / FRAMEWORK (DJANGO)              │
-│       ORM · URLs · Vistas · Templates · Django Admin   │
-└───────────────────────────▲────────────────────────────┘
-                            │ SQL (PostgreSQL Driver)
-┌───────────────────────────▼────────────────────────────┐
-│              BASE DE DATOS (POSTGRESQL 16)             │
-│            Contenedor Aislado con Healthchecks          │
-└────────────────────────────────────────────────────────┘
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│                         CLIENTE / NAVEGADOR                          │
+│     Templates Django · static/css/style.css · static/js/script.js    │
+│           (Fetch API con protección CSRF X-CSRFToken)                │
+└──────────────────────────────────▲───────────────────────────────────┘
+                                   │ HTTP / JSON / CSV
+┌──────────────────────────────────▼───────────────────────────────────┐
+│                  BACKEND DJANGO (aromoda_web / tienda)               │
+│  ┌──────────────┐  ┌──────────────────────────┐  ┌────────────────┐  │
+│  │  views.py    │─▶│   tienda/services/       │  │   admin.py     │  │
+│  │  urls.py     │  │   • ai_service.py        │  │  Django Admin  │  │
+│  │  (API + MVT) │  │   • whatsapp_service.py  │  │  personalizado │  │
+│  └──────┬───────┘  └────────────┬─────────────┘  └───────┬────────┘  │
+│         └───────────────────────┼────────────────────────┘           │
+│                                 ▼                                    │
+│            ORM Django (models.py) · @transaction.atomic              │
+└──────────────────────────────────▲───────────────────────────────────┘
+                                   │
+        ┌──────────────────────────┴──────────────────────────┐
+        ▼                                                     ▼
+┌──────────────────────┐                          ┌───────────────────────┐
+│  BASES DE DATOS      │                          │  APIs EXTERNAS        │
+│  • PostgreSQL 16     │                          │  • Argentina Georef   │
+│    (Docker/Prod)     │                          │  • Google Gemini API  │
+│  • SQLite 3 (Local)  │                          │  • Meta WhatsApp API  │
+└──────────────────────┘                          │  • MiCorreo (opcional)│
+                                                  └───────────────────────┘
 ```
 
-| Capa / Componente | Tecnología | Justificación Técnica |
-| :--- | :--- | :--- |
-| **Backend** | **Python 3.12+ / Django 6.1** | Framework de alto nivel bajo arquitectura MVT/MVC. Provee ORM declarativo resistente a inyecciones SQL, sistema de autenticación robusto, validaciones de formularios y un panel de administración profesional listo para producción. |
-| **Base de Datos** | **PostgreSQL 16 (Alpine)** | Motor relacional de grado empresarial, altamente confiable para garantizar integridad transaccional (ACID), claves foráneas e índices estructurados. *(Incluye fallback híbrido a SQLite para entornos de prueba ligeros).* |
-| **Contenedorización** | **Docker & Docker Compose** | Aísla la aplicación y sus dependencias (servidor web y motor de base de datos) en contenedores reproducibles, garantizando que el sistema compile y ejecute exactamente igual en cualquier sistema operativo (Linux, macOS, Windows). |
-| **Frontend** | **HTML5, CSS3, JS Vanilla** | Interfaz ligera, responsiva y sin sobrecarga de frameworks externos pesados. Uso intensivo de CSS Grid, Flexbox, variables personalizadas y delegación de eventos para una navegación instantánea. |
-| **APIs / Endpoints** | **REST JSON Endpoints** | Endpoints propios (`/api/productos/`, `/api/categorias/`, `/api/newsletter/`, `/api/cotizar-envio/`) que desacoplan el consumo de datos de la lógica de renderizado. |
-
----
-
-## 📂 Estructura del Repositorio
+### Estructura Real del Repositorio
 
 ```text
 aromoda-web/
-├── aromoda_web/              # Configuración global del proyecto Django
-│   ├── settings.py           # Variables de configuración, DB híbrida y middleware
-│   ├── urls.py               # Enrutamiento principal de URLs
-│   └── wsgi.py               # Punto de entrada para despliegue WSGI
-├── tienda/                   # Aplicación principal de la tienda
-│   ├── management/commands/  # Scripts de comandos personalizados (cargar catálogo inicial)
-│   ├── migrations/           # Historial de migraciones del esquema de datos
-│   ├── admin.py              # Configuración y personalización del panel de administración
-│   ├── models.py             # Modelos relacionales: Categoria, Producto, Cliente, Pedido
-│   ├── urls.py               # Rutas de vistas y endpoints REST de la tienda
-│   └── views.py              # Controladores de negocio, filtros y APIs
-├── templates/                # Plantillas HTML con motor de templates de Django
-│   ├── index.html            # Página principal y catálogo dinámico
-│   └── *.html                # Vistas institucionales complementarias
-├── static/                   # Recursos estáticos servidos por la plataforma
-│   ├── css/                  # Estilos visuales, temas y diseño responsivo
-│   ├── js/                   # Controladores interactivos del cliente y carrito
-│   └── script.js             # Lógica central del catálogo, filtros y checkout
-├── products_seed.json        # Datos semilla con el catálogo inicial precargado (44 productos)
-├── docker-compose.yml        # Orquestación de servicios (Django Web + PostgreSQL DB)
-├── Dockerfile                # Receta de construcción del contenedor Python de la aplicación
-├── requirements.txt          # Dependencias y librerías de Python
-├── .env.example              # Archivo de plantilla para variables de entorno
-└── README.md                 # Documentación técnica e institucional del proyecto
+├── aromoda_web/
+│   ├── settings.py               # Configuración por entorno, DB híbrida, WhiteNoise y MEDIA
+│   ├── urls.py                   # Enrutamiento principal (/admin/, tienda.urls, static/media)
+│   └── wsgi.py                   # Punto de entrada WSGI (Gunicorn)
+├── tienda/
+│   ├── management/commands/
+│   │   └── cargar_productos.py   # Seed inicial desde products_seed.json
+│   ├── migrations/               # 0001_initial a 0007_seed_cupones
+│   ├── services/
+│   │   ├── ai_service.py         # Asistente IA (Gemini + catálogo real + fallback local)
+│   │   └── whatsapp_service.py   # Parser Meta Cloud API, comandos BD y router IA
+│   ├── admin.py                  # Admin con previews, alertas de stock, inlines y CSV
+│   ├── models.py                 # Categoria, Producto, Cupon, Pedido, ItemPedido, PerfilCliente, SuscripcionNewsletter
+│   ├── tests.py                  # Batería de 19 tests automatizados
+│   ├── urls.py                   # Rutas web y endpoints REST
+│   └── views.py                  # Vistas MVT, APIs transaccionales, CSV, Georef, IA y WhatsApp
+├── templates/
+│   ├── index.html                # Storefront principal con categorías dinámicas y chat IA
+│   ├── simulador-whatsapp.html   # Simulador interactivo de WhatsApp Business (CSRF)
+│   └── *.html                    # Páginas institucionales (cuidado, talles, historia, devoluciones, nosotros)
+├── static/
+│   ├── css/style.css             # Hoja de estilos consolidada
+│   └── js/script.js              # Lógica del catálogo, filtros, carrito, checkout, CSRF y chat
+├── media/.gitkeep                # Directorio para imágenes locales subidas (ImageField)
+├── products_seed.json            # Catálogo semilla de productos
+├── Dockerfile                    # Imagen Python 3.12-slim
+├── docker-compose.yml            # Orquestación PostgreSQL 16 + Django Web
+├── requirements.txt              # Dependencias exactas de Python
+├── .env.example                  # Plantilla documentada de variables de entorno (sin secretos)
+└── .gitignore                    # Reglas de exclusión para Python, Django, Docker e IDEs
 ```
 
 ---
 
-## 🚀 Guía de Instalación y Puesta en Marcha
+## ✨ Funcionalidades Implementadas
 
-Se ofrecen dos alternativas para ejecutar el proyecto. **Se recomienda enfáticamente el Método 1 (Docker)** para una evaluación rápida y sin necesidad de configurar entornos locales.
-
-### Método 1: Ejecución con Docker y Docker Compose (Recomendado)
-
-#### Prerrequisitos
-* Tener instalado [Docker Desktop](https://www.docker.com/products/docker-desktop/) en ejecución.
-
-#### 1. Clonar o posicionarse en el directorio del proyecto
-```bash
-cd aromoda-web
-```
-
-#### 2. Levantar los servicios y compilar la imagen
-Ejecutar el siguiente comando para construir los contenedores, ejecutar las migraciones de base de datos y precargar el catálogo automáticamente:
-```bash
-docker compose up -d --build
-```
-
-#### 3. Crear el usuario Administrador (Superuser)
-Para acceder al panel de control de Django, ejecutar dentro del contenedor:
-```bash
-docker compose exec web python manage.py createsuperuser
-```
-*(Ingresar nombre de usuario, correo electrónico y contraseña).*
-
-#### 4. Acceso a la plataforma
-Una vez levantados los contenedores:
-* 🌐 **Tienda Virtual (Frontend):** [http://localhost:8000](http://localhost:8000)
-* ⚙️ **Panel de Administración (Backend):** [http://localhost:8000/admin](http://localhost:8000/admin)
-
-#### 5. Detener los servicios
-Cuando se desee apagar los contenedores:
-```bash
-docker compose down
-```
-*(Para apagar y remover también los volúmenes de base de datos, utilizar `docker compose down -v`).*
+* **Catálogo Dinámico y Filtrado Real:** Los botones de categorías de la página principal se renderizan dinámicamente con `{% for categoria in categorias %}` desde la tabla `Categoria` de Django (`Buzos`, `Musculosas`, `Pantalones`, `Remeras`, `Shorts`, etc.). Cualquier alta o baja en `/admin/` impacta de inmediato en la web.
+* **Carga Local de Imágenes (`Pillow` + `ImageField`):** El modelo `Producto` incluye `imagen_archivo = models.ImageField(upload_to='productos/', blank=True, null=True)` manteniendo compatibilidad con las URLs externas del seed. El Admin muestra miniaturas y vista previa con indicador de origen (*Archivo local* / *URL externa*).
+* **Sistema de Alertas Proactivas de Stock:** Campo `stock_minimo` (default `5`), propiedad `en_alerta` y `nivel_alerta_stock` (`agotado`, `critico`, `preventivo <= 125%`, `ok`). Visualización con badges de color y filtro lateral en Django Admin, más el endpoint `GET /api/alertas-stock/`.
+* **Pedidos Transaccionales, Stock y Cupones en Servidor:** Modelos normalizados `Pedido`, `ItemPedido` y `Cupon` (6 cupones precargados vía migración `0007_seed_cupones`). `POST /api/pedidos/` opera bajo `@transaction.atomic` con `select_for_update()`: valida stock (rechaza con `HTTP 400` y hace rollback sin avanzar a WhatsApp), recalcula precios desde la base de datos ignorando valores enviados por el cliente, valida cupones en servidor y descuenta stock real con expresiones `F()`.
+* **Seguridad Operativa (CSRF) y Club Aromoda:** Todos los endpoints `POST` del frontend están protegidos por el middleware CSRF de Django (sin `@csrf_exempt`). `index_view` y `simulador_whatsapp_view` usan `@ensure_csrf_cookie`, y `static/js/script.js` envía `'X-CSRFToken'` dinámicamente. El Club Aromoda utiliza `django.contrib.auth` + `PerfilCliente` para registro, login, logout, perfil, 10% OFF en primera compra e historial de pedidos.
+* **Exportación Real a CSV Compatible con Excel:** Endpoints `GET /api/exportar-productos/` y `GET /api/exportar-pedidos/` más acciones en Django Admin (`ProductoAdmin`, `PedidoAdmin`, `PerfilClienteAdmin`). Generan CSV con `csv.writer` (delimitador `;`) y exactamente un BOM UTF-8 (`text/csv; charset=utf-8-sig`) para conservar acentos y `ñ` en Excel.
+* **Cotizador de Envíos en Vivo con Argentina Georef:** `GET /api/cotizar-envio/?cp=...` consulta en tiempo real la API oficial de Argentina Georef (`https://apis.datos.gob.ar/georef/api/localidades` y `/provincias`) con timeout corto (`3.5s`) y fallback local limpio, devolviendo localidad/provincia validada (`Georef ✓`), zona tarifaria (`1..5`), entrega local gratuita en CP `6720` y envío gratis desde \$80.000.
+* **Asistente Virtual con IA (Google Gemini + Fallback):** Servicio desacoplado en `tienda/services/ai_service.py` expuesto en `POST /api/chat/`. Lee `GEMINI_API_KEY` exclusivamente desde entorno, inyecta el catálogo real activo desde BD (incluyendo stock exacto) y cotizaciones de envío por CP, responde consultas puntuales y multi-consulta sin volcar todo el catálogo y ofrece un fallback determinístico completo si no hay API key.
+* **Canal WhatsApp (Checkout `wa.me` + Webhook Meta Cloud API + Simulador Web):** Conserva el cierre de pedido vía `wa.me` en el carrito, suma el webhook oficial `GET/POST /api/webhook/whatsapp/` (verificación `hub.challenge` con `WHATSAPP_VERIFY_TOKEN` desde entorno y procesamiento de payloads de Meta Cloud API como `CONSULTA REMERA M`, `STOCK BUZO`, `ENVIO 6720`, `PEDIDO #1` o consultas libres) e incluye el simulador visual interactivo en `/simulador-whatsapp/` conectado a `POST /api/simulador-whatsapp/` (protegido con CSRF).
 
 ---
 
-### Método 2: Ejecución Local Directa con Python y Entorno Virtual
+## 🌐 Rutas Web y Endpoints de la API
 
-Si se prefiere evaluar sin Docker, el proyecto cuenta con soporte híbrido que utiliza **SQLite** de forma automática y transparente:
+### Páginas Web (MVT)
 
-1. **Crear y activar un entorno virtual:**
+| Ruta | Descripción |
+| :--- | :--- |
+| `/` | Storefront principal (catálogo dinámico, filtros, carrito, checkout, Club y chat IA) |
+| `/admin/` | Panel de administración personalizado de Django |
+| `/simulador-whatsapp/` | Simulador visual interactivo del bot de WhatsApp Business |
+| `/sobre-nosotros/` | Página institucional — Sobre Nosotros |
+| `/nuestra-historia/` | Página institucional — Nuestra Historia |
+| `/guia-talle/` | Guía interactiva de talles |
+| `/consejos-cuidado/` | Consejos de cuidado de prendas |
+| `/politicas-devolucion/` | Políticas de cambio y devolución |
+
+### Endpoints API
+
+| Método | Endpoint | CSRF | Descripción |
+| :--- | :--- | :---: | :--- |
+| `GET` | `/api/productos/` | — | Lista productos activos (`?cat=<slug>`, `?q=<texto>`) |
+| `GET` | `/api/categorias/` | — | Lista categorías registradas en BD |
+| `GET` | `/api/alertas-stock/` | — | Productos en nivel crítico/agotado (`<= 100%`) y preventivo (`<= 125%`) |
+| `GET` | `/api/cupones/validar/?codigo=...` | — | Valida un código de cupón en el servidor |
+| `POST` | `/api/pedidos/` *(alias: `/api/pedidos/registrar/`)* | ✅ | Crea `Pedido` + `ItemPedido` con `@transaction.atomic`, valida y descuenta stock |
+| `GET` | `/api/exportar-productos/` | — | Descarga catálogo completo en CSV (`utf-8-sig` con BOM para Excel) |
+| `GET` | `/api/exportar-pedidos/` | — | Descarga historial de pedidos en CSV (`utf-8-sig` con BOM para Excel) |
+| `GET` | `/api/cotizar-envio/?cp=...` | — | Valida destino en vivo con Georef y calcula tarifas por zona |
+| `POST` | `/api/chat/` *(alias: `/api/asistente-ia/`)* | ✅ | Asistente IA (Google Gemini + catálogo real + fallback determinístico) |
+| `POST` | `/api/newsletter/` | ✅ | Registra suscripción al newsletter |
+| `POST` | `/api/auth/registro/` | ✅ | Registro de clienta en Club Aromoda (`django.contrib.auth`) |
+| `POST` | `/api/auth/login/` | ✅ | Inicio de sesión en Club Aromoda |
+| `POST` | `/api/auth/logout/` | ✅ | Cierre de sesión |
+| `GET` | `/api/auth/perfil/` | — | Estado de sesión, datos de clienta e historial de pedidos |
+| `GET/POST` | `/api/webhook/whatsapp/` | Externo | Verificación Meta (`hub.challenge`) y recepción de mensajes entrantes |
+| `POST` | `/api/simulador-whatsapp/` | ✅ | Endpoint interno usado por `/simulador-whatsapp/` |
+
+---
+
+## ⚙️ Variables de Entorno
+
+El proyecto lee su configuración desde `.env` (ignorado por Git). Tomá [.env.example](.env.example) como plantilla:
+
+| Variable | Obligatoria | Descripción |
+| :--- | :---: | :--- |
+| `DEBUG` | Sí | `True` en desarrollo local; `False` por defecto en producción |
+| `SECRET_KEY` | Sí (`DEBUG=False`) | Clave criptográfica de Django (lanza error si falta en producción) |
+| `ALLOWED_HOSTS` | Recomendada | Dominios permitidos separados por coma (ej: `localhost,127.0.0.1`) |
+| `CSRF_TRUSTED_ORIGINS` | Producción HTTPS | Orígenes confiables separados por coma (ej: `https://tu-app.onrender.com`) |
+| `USE_POSTGRES` | Sí | `True` para PostgreSQL (Docker/Producción) · `False` para SQLite local |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | Con PostgreSQL | Credenciales y conexión de PostgreSQL 16 |
+| `GEMINI_API_KEY` | Opcional | API Key de Google AI Studio. Si queda vacía, `/api/chat/` usa fallback determinístico |
+| `WHATSAPP_VERIFY_TOKEN` | Para Webhook GET | Token de verificación para `GET /api/webhook/whatsapp/` (sin valor fijo en código) |
+| `MICORREO_USER`, `MICORREO_PASSWORD`, `MICORREO_CUSTOMER_ID`, `MICORREO_CP_ORIGEN` | Opcional | Credenciales de Correo Argentino MiCorreo; si quedan vacías se usa Georef + tarifario por zona |
+
+---
+
+## 🚀 Guía de Ejecución Reproducible
+
+El proyecto soporta **dos modos de ejecución** claramente diferenciados según el motor de base de datos:
+
+### Modo 1: Ejecución con Docker Compose (**PostgreSQL 16** + WhiteNoise)
+
+Ideal para evaluación académica reproducible en cualquier sistema operativo:
+
+1. **Crear el archivo `.env`** a partir de la plantilla y completar `SECRET_KEY`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (y opcionalmente `GEMINI_API_KEY` y `WHATSAPP_VERIFY_TOKEN`):
    ```bash
-   python -m venv .venv
-   # En Windows (PowerShell):
-   .\.venv\Scripts\Activate.ps1
-   # En Linux / macOS:
-   source .venv/bin/activate
+   cp .env.example .env
+   ```
+   *(En Windows PowerShell: `Copy-Item .env.example .env`)*
+
+2. **Construir y levantar PostgreSQL 16 + Django:**
+   ```bash
+   docker compose up -d --build
+   ```
+   El servicio `web` fija `USE_POSTGRES=True` y `DB_HOST=db`, espera el `healthcheck` de PostgreSQL, aplica las migraciones (`0001` a `0007`), carga `products_seed.json` y ejecuta `collectstatic --noinput` para WhiteNoise.
+
+3. **Crear el superusuario de Django Admin:**
+   ```bash
+   docker compose exec web python manage.py createsuperuser
    ```
 
-2. **Instalar las dependencias:**
+4. **Abrir en el navegador:**
+   * Tienda: `http://localhost:8000`
+   * Admin: `http://localhost:8000/admin/`
+   * Simulador WhatsApp: `http://localhost:8000/simulador-whatsapp/`
+
+5. **Ejecución en producción (Render / Railway con Gunicorn + WhiteNoise):**
+   ```bash
+   gunicorn aromoda_web.wsgi:application --bind 0.0.0.0:$PORT
+   ```
+
+6. **Detener contenedores:**
+   ```bash
+   docker compose down
+   ```
+
+---
+
+### Modo 2: Ejecución Local Directa (**SQLite 3** + `.venv`)
+
+Para desarrollo o pruebas rápidas sin Docker:
+
+1. **Crear y activar el entorno virtual:**
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   # En Linux / macOS: source .venv/bin/activate
+   ```
+
+2. **Instalar dependencias:**
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Ejecutar las migraciones:**
-   ```bash
-   python manage.py migrate
+3. **Configurar `.env` para modo local SQLite:**
+   ```env
+   DEBUG=True
+   SECRET_KEY=tu-clave-local
+   ALLOWED_HOSTS=localhost,127.0.0.1
+   USE_POSTGRES=False
    ```
 
-4. **Cargar el catálogo semilla de productos:**
+4. **Aplicar migraciones, cargar el catálogo semilla y crear superusuario:**
    ```bash
+   python manage.py migrate
    python manage.py cargar_productos
+   python manage.py createsuperuser
    ```
 
 5. **Iniciar el servidor de desarrollo:**
    ```bash
    python manage.py runserver
    ```
-   Abrir en el navegador: **[http://localhost:8000](http://localhost:8000)**
 
 ---
 
-## 🔑 Credenciales por Defecto del Entorno de Desarrollo
+## 🧪 Tests Automatizados y Verificación Manual
 
-Para agilizar la corrección académica en entornos precargados:
+### Correr la batería de 19 tests automatizados
 
-* **Usuario Administrador:** `admin`
-* **Contraseña:** `admin` *(o la generada mediante `createsuperuser`)*
-* **URL de Acceso Administrativo:** `http://localhost:8000/admin`
+* **Localmente:**
+  ```bash
+  python manage.py test -v 2
+  ```
+* **Dentro de Docker:**
+  ```bash
+  docker compose exec web python manage.py test -v 2
+  ```
 
----
+La suite en `tienda/tests.py` verifica: catálogo y filtros, pedidos transaccionales con rollback por stock insuficiente y validación de cupones, alertas proactivas de stock, exportación CSV con BOM UTF-8, cotizador de envíos (mock Georef + fallback), chat IA en modo fallback multi-consulta, webhook de WhatsApp (`GET` y `POST`) y protección CSRF + Club Aromoda.
 
-## 🎓 Conclusiones del Trabajo Final
+### Verificar el Canal WhatsApp (Webhook + Simulador)
 
-El desarrollo de la plataforma **Aromoda** consolida los conocimientos adquiridos en la carrera/materia, demostrando la capacidad de:
-1. Diseñar un modelo de datos normalizado y escalable bajo el ORM de Django.
-2. Construir una experiencia de usuario fluida y reactiva mediante JavaScript moderno sin dependencias innecesarias.
-3. Integrar flujos de negocio reales con canales de alta conversión comercial (WhatsApp Checkout).
-4. Implementar prácticas profesionales de DevOps y reproducibilidad mediante contenedores Docker.
+1. **Simulador Web en vivo:** abrir `/simulador-whatsapp/` y probar los comandos rápidos (`MENU`, `CONSULTA REMERA M`, `STOCK BUZO`, `ENVIO 6720`, `PEDIDO #1` o una multi-consulta libre).
+2. **Verificación del Webhook Meta Cloud API (`GET`):** con `WHATSAPP_VERIFY_TOKEN` definido en `.env`, consultar:
+   ```text
+   GET http://localhost:8000/api/webhook/whatsapp/?hub.mode=subscribe&hub.verify_token=TU_TOKEN&hub.challenge=PRUEBA_OK
+   ```
+   Debe responder `HTTP 200` con el texto plano `PRUEBA_OK` (y `HTTP 403` si el token no coincide).
 
 ---
 
