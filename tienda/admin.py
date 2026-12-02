@@ -1,4 +1,5 @@
 import csv
+import io
 
 from django.contrib import admin
 from django.db.models import F
@@ -11,13 +12,16 @@ from .models import (
 
 
 def _csv_response(nombre_archivo, encabezados, filas):
-    response = HttpResponse(content_type='text/csv; charset=utf-8')
-    response['Content-Disposition'] = f'attachment; filename="{nombre_archivo}.csv"'
-    response.write('\ufeff')  # BOM (utf-8-sig) para que Excel respete los acentos
-    writer = csv.writer(response, delimiter=';')
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=';')
     writer.writerow(encabezados)
     for fila in filas:
         writer.writerow(fila)
+    response = HttpResponse(
+        buffer.getvalue().encode('utf-8-sig'),
+        content_type='text/csv; charset=utf-8-sig',
+    )
+    response['Content-Disposition'] = f'attachment; filename="{nombre_archivo}.csv"'
     return response
 
 
@@ -73,6 +77,28 @@ class ProductoAdmin(admin.ModelAdmin):
     search_fields = ('nombre', 'descripcion', 'cat', 'categoria__nombre')
     readonly_fields = ('preview_imagen_detalle', 'estado_stock')
     ordering = ('id',)
+    actions = ['exportar_a_csv']
+
+    @admin.action(description='Exportar productos seleccionados a CSV (Excel)')
+    def exportar_a_csv(self, request, queryset):
+        filas = [
+            [
+                p.id, p.nombre, p.categoria.nombre if p.categoria else (p.cat or ''),
+                p.precio, p.precio_ant or 0, p.stock, p.stock_minimo,
+                p.nivel_alerta_stock.upper(), p.vendidos, p.talles, p.colores,
+                p.badge or '', 'Sí' if p.activo else 'No',
+            ]
+            for p in queryset.select_related('categoria')
+        ]
+        return _csv_response(
+            'productos_aromoda',
+            [
+                'ID', 'Nombre', 'Categoría', 'Precio ($)', 'Precio Anterior ($)',
+                'Stock', 'Stock Mínimo', 'Estado Stock', 'Vendidos',
+                'Talles', 'Colores', 'Etiqueta', 'Activo',
+            ],
+            filas,
+        )
 
     @admin.display(description='Alerta Stock')
     def estado_stock(self, obj):

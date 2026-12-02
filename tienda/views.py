@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import os
 import math
@@ -14,7 +16,7 @@ from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import F
 from django.shortcuts import render
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from .models import (
     Producto, Categoria, SuscripcionNewsletter, PerfilCliente, Pedido, ItemPedido, Cupon, calcular_edad
@@ -134,6 +136,89 @@ def api_alertas_stock(request):
         'preventivos': preventivos,
         'alertas': criticos + preventivos,
     })
+
+
+def api_exportar_productos(request):
+    """
+    GET /api/exportar-productos/
+    Exporta el catálogo de productos a CSV (UTF-8 con BOM) compatible con Excel.
+    """
+    if request.method != 'GET':
+        return JsonResponse({'status': 'error', 'message': 'Método no permitido'}, status=405)
+
+    productos = Producto.objects.select_related('categoria').order_by('id')
+    if request.GET.get('solo_activos', '').lower() in ('true', '1', 'yes'):
+        productos = productos.filter(activo=True)
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=';')
+    writer.writerow([
+        'ID', 'Nombre', 'Categoría', 'Precio ($)', 'Precio Anterior ($)',
+        'Stock', 'Stock Mínimo', 'Estado Stock', 'Vendidos',
+        'Talles', 'Colores', 'Etiqueta', 'Activo',
+    ])
+    for p in productos:
+        writer.writerow([
+            p.id,
+            p.nombre,
+            p.categoria.nombre if p.categoria else (p.cat or ''),
+            p.precio,
+            p.precio_ant or 0,
+            p.stock,
+            p.stock_minimo,
+            p.nivel_alerta_stock.upper(),
+            p.vendidos,
+            p.talles,
+            p.colores,
+            p.badge or '',
+            'Sí' if p.activo else 'No',
+        ])
+    response = HttpResponse(
+        buffer.getvalue().encode('utf-8-sig'),
+        content_type='text/csv; charset=utf-8-sig',
+    )
+    response['Content-Disposition'] = 'attachment; filename="productos_aromoda.csv"'
+    return response
+
+
+def api_exportar_pedidos(request):
+    """
+    GET /api/exportar-pedidos/
+    Exporta el historial de pedidos a CSV (UTF-8 con BOM) compatible con Excel.
+    """
+    if request.method != 'GET':
+        return JsonResponse({'status': 'error', 'message': 'Método no permitido'}, status=405)
+
+    pedidos = Pedido.objects.select_related('cliente').order_by('-fecha_pedido')
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=';')
+    writer.writerow([
+        'Pedido', 'Fecha', 'Clienta', 'Email', 'Prendas',
+        'Subtotal', 'Descuento', 'Cupón', 'Envío', 'Total',
+        'Método de envío', 'CP envío', 'Estado',
+    ])
+    for ped in pedidos:
+        writer.writerow([
+            ped.pk,
+            ped.fecha_pedido.strftime('%d/%m/%Y %H:%M'),
+            ped.cliente.nombre_completo if ped.cliente else 'Invitada',
+            ped.cliente.email if ped.cliente else '',
+            ped.resumen_items(),
+            ped.subtotal,
+            ped.descuento_aplicado,
+            ped.cupon_codigo,
+            ped.costo_envio,
+            ped.total,
+            ped.metodo_envio,
+            ped.codigo_postal_envio,
+            ped.estado,
+        ])
+    response = HttpResponse(
+        buffer.getvalue().encode('utf-8-sig'),
+        content_type='text/csv; charset=utf-8-sig',
+    )
+    response['Content-Disposition'] = 'attachment; filename="pedidos_aromoda.csv"'
+    return response
 
 
 def api_newsletter(request):
