@@ -20,6 +20,7 @@ urlpatterns = [
 
     path('sobre-nosotros/', views.sobre_nosotros_view, name='sobre_nosotros'),
     path('sobre-nosotros.html', views.sobre_nosotros_view, name='sobre_nosotros_html'),
+    path('simulador-whatsapp/', views.simulador_whatsapp_view, name='simulador_whatsapp'),
 
     # API endpoints
     path('api/productos/', views.api_productos, name='api_productos'),
@@ -33,6 +34,8 @@ urlpatterns = [
     path('api/cotizar-envio/', views.api_cotizar_envio, name='api_cotizar_envio'),
     path('api/chat/', views.api_chat, name='api_chat'),
     path('api/asistente-ia/', views.api_asistente_ia, name='api_asistente_ia'),
+    path('api/webhook/whatsapp/', views.api_webhook_whatsapp, name='api_webhook_whatsapp'),
+    path('api/simulador-whatsapp/', views.api_simulador_whatsapp, name='api_simulador_whatsapp'),
 
     # Club Aromoda
     path('api/auth/registro/', views.api_auth_registro, name='api_auth_registro'),

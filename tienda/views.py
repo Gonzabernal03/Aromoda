@@ -18,7 +18,7 @@ from django.db import transaction
 from django.db.models import F
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from .models import (
     Producto, Categoria, SuscripcionNewsletter, PerfilCliente, Pedido, ItemPedido, Cupon, calcular_edad
 )
@@ -978,3 +978,81 @@ def api_chat(request):
 
 # Alias retrocompatible
 api_asistente_ia = api_chat
+
+
+# ==========================================================
+# CANAL WHATSAPP: WEBHOOK META CLOUD API + SIMULADOR WEB
+# ==========================================================
+@ensure_csrf_cookie
+def simulador_whatsapp_view(request):
+    """Vista interactiva del simulador de WhatsApp Business para pruebas en vivo."""
+    return render(request, 'simulador-whatsapp.html')
+
+
+def api_simulador_whatsapp(request):
+    """
+    POST /api/simulador-whatsapp/ (protegido con CSRF)
+    Recibe mensajes desde la interfaz web del simulador y responde usando
+    la misma lógica del webhook oficial de WhatsApp.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'Método no permitido'}, status=405)
+
+    d = _json_body(request)
+    mensaje = str(d.get('message') or d.get('text') or '').strip()
+    telefono = str(d.get('from') or '5492325590916').strip()
+    if not mensaje:
+        return JsonResponse({'status': 'error', 'message': 'Mensaje vacío.'}, status=400)
+
+    from tienda.services.whatsapp_service import procesar_mensaje_whatsapp
+
+    res = procesar_mensaje_whatsapp(mensaje, telefono=telefono)
+    return JsonResponse({
+        'status': 'ok',
+        'channel': 'simulador_whatsapp',
+        'from': telefono,
+        'intent': res['intent'],
+        'timestamp': res['timestamp'],
+        'reply': res['reply'],
+    }, status=200)
+
+
+@csrf_exempt
+def api_webhook_whatsapp(request):
+    """
+    Webhook oficial compatible con Meta WhatsApp Cloud API:
+    - GET: verificación de suscripción (hub.mode, hub.verify_token, hub.challenge).
+           Lee WHATSAPP_VERIFY_TOKEN exclusivamente desde variables de entorno.
+    - POST: recepción de mensajes entrantes (formato Meta Cloud API o JSON simple).
+    Nota: lleva @csrf_exempt únicamente porque los servidores externos de Meta no
+    envían cookies CSRF de Django.
+    """
+    if request.method == 'GET':
+        mode = request.GET.get('hub.mode', '')
+        token = request.GET.get('hub.verify_token', '')
+        challenge = request.GET.get('hub.challenge', '')
+        expected_token = os.environ.get('WHATSAPP_VERIFY_TOKEN', '').strip()
+
+        if mode == 'subscribe' and expected_token and token == expected_token:
+            return HttpResponse(challenge, content_type='text/plain', status=200)
+        return HttpResponse('Token de verificación inválido', status=403)
+
+    if request.method == 'POST':
+        from tienda.services.whatsapp_service import extraer_mensaje_meta, procesar_mensaje_whatsapp
+
+        payload = _json_body(request)
+        telefono, texto = extraer_mensaje_meta(payload)
+        if not texto:
+            return JsonResponse({'status': 'ignored', 'message': 'Sin mensaje de texto procesable.'}, status=200)
+
+        res = procesar_mensaje_whatsapp(texto, telefono=telefono)
+        return JsonResponse({
+            'status': 'ok',
+            'channel': 'whatsapp_webhook',
+            'from': telefono,
+            'intent': res['intent'],
+            'timestamp': res['timestamp'],
+            'reply': res['reply'],
+        }, status=200)
+
+    return JsonResponse({'status': 'error', 'message': 'Método no permitido'}, status=405)

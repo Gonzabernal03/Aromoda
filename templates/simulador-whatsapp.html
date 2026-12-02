@@ -1,0 +1,344 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AROMODA | Simulador WhatsApp Business</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <style>
+    body {
+      background: #f5f3ef;
+      color: #1f1f1f;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .wa-sim-topbar {
+      background: #111111;
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #2b2b2b;
+    }
+    .wa-sim-brand {
+      letter-spacing: 0.18em;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+    }
+    .wa-sim-back {
+      color: #e5dfd5;
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid #444;
+      padding: 6px 14px;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+    .wa-sim-back:hover { background: #262626; }
+    .wa-sim-container {
+      max-width: 960px;
+      width: 100%;
+      margin: 28px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 22px;
+      flex: 1;
+    }
+    @media (max-width: 780px) {
+      .wa-sim-container { grid-template-columns: 1fr; }
+    }
+    .wa-sim-panel {
+      background: #ffffff;
+      border: 1px solid #e4e0d8;
+      border-radius: 10px;
+      padding: 18px;
+      align-self: start;
+    }
+    .wa-sim-panel h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 0 0 10px;
+    }
+    .wa-sim-panel p {
+      font-size: 0.84rem;
+      color: #555;
+      line-height: 1.5;
+      margin: 0 0 14px;
+    }
+    .wa-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .wa-chip {
+      text-align: left;
+      background: #f8f7f4;
+      border: 1px solid #ded9ce;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      color: #222;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .wa-chip:hover {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+    }
+    .wa-phone {
+      background: #efeae2;
+      border: 1px solid #d7d2c9;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+    }
+    .wa-header {
+      background: #075e54;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .wa-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #111;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+    }
+    .wa-header-info strong { display: block; font-size: 0.95rem; }
+    .wa-header-info small { font-size: 0.75rem; opacity: 0.85; }
+    .wa-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wa-bubble {
+      max-width: 82%;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+    }
+    .wa-bubble.bot {
+      align-self: flex-start;
+      background: #ffffff;
+      border-top-left-radius: 2px;
+    }
+    .wa-bubble.user {
+      align-self: flex-end;
+      background: #dcf8c6;
+      border-top-right-radius: 2px;
+    }
+    .wa-meta {
+      display: block;
+      font-size: 0.68rem;
+      color: #777;
+      text-align: right;
+      margin-top: 4px;
+    }
+    .wa-input-bar {
+      background: #f0f0f0;
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      border-top: 1px solid #ddd;
+    }
+    .wa-input-bar input {
+      flex: 1;
+      border: 1px solid #ccc;
+      border-radius: 20px;
+      padding: 10px 15px;
+      font-size: 0.88rem;
+      outline: none;
+      background: #fff;
+    }
+    .wa-input-bar button {
+      background: #075e54;
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 0 20px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .wa-input-bar button:disabled { opacity: 0.6; cursor: wait; }
+    .wa-endpoint-note {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #eee;
+      font-size: 0.76rem;
+      color: #666;
+    }
+    .wa-endpoint-note code {
+      background: #f2f0ec;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="wa-sim-topbar">
+    <span class="wa-sim-brand">AROMODA · Simulador WhatsApp</span>
+    <a href="/" class="wa-sim-back">← Volver a la tienda</a>
+  </header>
+
+  <main class="wa-sim-container">
+    <aside class="wa-sim-panel">
+      <h2>Pruebas rápidas</h2>
+      <p>
+        Probá en vivo el bot de WhatsApp conectado a los datos reales de <strong>Producto</strong>,
+        <strong>Pedido</strong>, <strong>Georef</strong> y el servicio de <strong>IA</strong> de Django.
+      </p>
+      <div class="wa-chips">
+        <button type="button" class="wa-chip" data-msg="MENU">MENU (ver comandos)</button>
+        <button type="button" class="wa-chip" data-msg="CONSULTA REMERA M">CONSULTA REMERA M</button>
+        <button type="button" class="wa-chip" data-msg="STOCK BUZO">STOCK BUZO</button>
+        <button type="button" class="wa-chip" data-msg="ENVIO 6720">ENVIO 6720 (Georef)</button>
+        <button type="button" class="wa-chip" data-msg="PEDIDO #1">PEDIDO #1 (estado)</button>
+        <button type="button" class="wa-chip" data-msg="¿Tienen buzo oversize en negro talle M y cuánto sale el envío a 8400?">
+          Multi-consulta IA + Envío 8400
+        </button>
+      </div>
+      <div class="wa-endpoint-note">
+        Webhook Meta Cloud API:<br />
+        <code>GET/POST /api/webhook/whatsapp/</code><br />
+        Simulador interno (CSRF):<br />
+        <code>POST /api/simulador-whatsapp/</code>
+      </div>
+    </aside>
+
+    <section class="wa-phone" aria-label="Simulador de chat WhatsApp">
+      <div class="wa-header">
+        <div class="wa-avatar">AR</div>
+        <div class="wa-header-info">
+          <strong>AROMODA Oficial (Bot)</strong>
+          <small>En línea · Webhook Django conectado a BD</small>
+        </div>
+      </div>
+
+      <div id="wa-messages" class="wa-messages">
+        <div class="wa-bubble bot">
+          ¡Hola! Este es el simulador en vivo del canal <strong>WhatsApp Business</strong> de AROMODA.
+          Escribí <strong>CONSULTA REMERA M</strong>, <strong>ENVIO 6720</strong> o cualquier consulta libre para probar la respuesta automática.
+          <span class="wa-meta">Ahora</span>
+        </div>
+      </div>
+
+      <form id="wa-form" class="wa-input-bar">
+        <input id="wa-input" type="text" placeholder="Escribí un mensaje (ej: CONSULTA REMERA M)..." autocomplete="off" required />
+        <button id="wa-send" type="submit">Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    function formatWaText(text) {
+      const esc = String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return esc
+        .replace(/\*([^*]+)\*/g, '<strong>$1</strong>')
+        .replace(/_([^_]+)_/g, '<em>$1</em>');
+    }
+
+    const messagesEl = document.getElementById('wa-messages');
+    const formEl = document.getElementById('wa-form');
+    const inputEl = document.getElementById('wa-input');
+    const sendBtn = document.getElementById('wa-send');
+
+    function appendBubble(role, text, meta) {
+      const div = document.createElement('div');
+      div.className = 'wa-bubble ' + role;
+      div.innerHTML = formatWaText(text) + '<span class="wa-meta">' + (meta || '') + '</span>';
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function enviarMensaje(texto) {
+      const msg = (texto || '').trim();
+      if (!msg) return;
+      const now = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+      appendBubble('user', msg, now);
+      inputEl.value = '';
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/simulador-whatsapp/', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken') || ''
+          },
+          body: JSON.stringify({ message: msg, from: '5492325590916' })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.status !== 'ok') {
+          appendBubble('bot', data.message || 'Error al procesar el mensaje.', 'Error ' + res.status);
+        } else {
+          const meta = (data.timestamp || now) + (data.intent ? ' · ' + data.intent : '');
+          appendBubble('bot', data.reply, meta);
+        }
+      } catch (err) {
+        appendBubble('bot', 'Error de conexión con el servidor Django.', 'Red');
+      } finally {
+        sendBtn.disabled = false;
+        inputEl.focus();
+      }
+    }
+
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      enviarMensaje(inputEl.value);
+    });
+
+    document.querySelectorAll('.wa-chip').forEach((btn) => {
+      btn.addEventListener('click', () => enviarMensaje(btn.dataset.msg));
+    });
+  </script>
+</body>
+</html>
