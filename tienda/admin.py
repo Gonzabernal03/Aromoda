@@ -6,7 +6,7 @@ from django.http import HttpResponse
 from django.utils.html import format_html
 
 from .models import (
-    Categoria, Producto, SuscripcionNewsletter, PerfilCliente, PedidoCliente
+    Categoria, Producto, SuscripcionNewsletter, PerfilCliente, Pedido, ItemPedido, Cupon
 )
 
 
@@ -141,7 +141,7 @@ class MesCumpleanosFilter(admin.SimpleListFilter):
 
 
 class PedidoClienteInline(admin.TabularInline):
-    model = PedidoCliente
+    model = Pedido
     extra = 0
     fields = ('fecha_pedido', 'detalle', 'subtotal', 'descuento_aplicado', 'costo_envio', 'total', 'metodo_envio', 'estado')
     readonly_fields = ('fecha_pedido', 'detalle')
@@ -178,12 +178,34 @@ class PerfilClienteAdmin(admin.ModelAdmin):
         )
 
 
-@admin.register(PedidoCliente)
-class PedidoClienteAdmin(admin.ModelAdmin):
-    list_display = ('id', 'cliente', 'fecha_pedido', 'total', 'metodo_envio', 'codigo_postal_envio', 'estado')
+class ItemPedidoInline(admin.TabularInline):
+    model = ItemPedido
+    extra = 0
+    fields = ('producto', 'nombre_producto', 'talle', 'color', 'cantidad', 'precio_unitario', 'subtotal_item')
+    readonly_fields = ('subtotal_item',)
+    autocomplete_fields = ('producto',)
+
+    @admin.display(description='Subtotal')
+    def subtotal_item(self, obj):
+        return f"${obj.subtotal:,.0f}".replace(',', '.') if obj.pk else '-'
+
+
+@admin.register(Cupon)
+class CuponAdmin(admin.ModelAdmin):
+    list_display = ('codigo', 'porcentaje', 'activo', 'fecha_vencimiento', 'usos_actuales', 'usos_maximos')
+    list_editable = ('porcentaje', 'activo', 'fecha_vencimiento', 'usos_maximos')
+    list_filter = ('activo',)
+    search_fields = ('codigo',)
+    readonly_fields = ('usos_actuales',)
+
+
+@admin.register(Pedido)
+class PedidoAdmin(admin.ModelAdmin):
+    list_display = ('id', 'cliente', 'fecha_pedido', 'total', 'cupon_codigo', 'metodo_envio', 'codigo_postal_envio', 'estado')
     list_editable = ('estado',)
-    search_fields = ('id', 'cliente__nombre_completo', 'cliente__email', 'codigo_postal_envio')
+    search_fields = ('id', 'cliente__nombre_completo', 'cliente__email', 'codigo_postal_envio', 'cupon_codigo')
     list_filter = ('estado', 'codigo_postal_envio', 'fecha_pedido')
+    inlines = [ItemPedidoInline]
     actions = ['exportar_a_csv']
 
     @admin.action(description='Exportar seleccionados a CSV (Excel)')

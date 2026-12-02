@@ -189,7 +189,42 @@ class PerfilCliente(models.Model):
         return f"{self.nombre_completo} <{self.email}>"
 
 
-class PedidoCliente(models.Model):
+class Cupon(models.Model):
+    codigo = models.CharField(max_length=40, unique=True, verbose_name="Código")
+    porcentaje = models.PositiveIntegerField(default=10, verbose_name="Descuento (%)")
+    activo = models.BooleanField(default=True, verbose_name="Activo")
+    fecha_vencimiento = models.DateField(null=True, blank=True, verbose_name="Vence el")
+    usos_maximos = models.PositiveIntegerField(
+        null=True, blank=True, verbose_name="Usos máximos",
+        help_text="Vacío = usos ilimitados"
+    )
+    usos_actuales = models.PositiveIntegerField(default=0, verbose_name="Usos registrados")
+
+    class Meta:
+        verbose_name = "Cupón"
+        verbose_name_plural = "Cupones"
+        ordering = ['codigo']
+
+    def save(self, *args, **kwargs):
+        self.codigo = (self.codigo or '').strip().upper()
+        super().save(*args, **kwargs)
+
+    def motivo_invalido(self, hoy=None):
+        """Devuelve None si el cupón es usable, o un mensaje explicando por qué no."""
+        hoy = hoy or date.today()
+        if not self.activo:
+            return 'El cupón no está activo.'
+        if self.fecha_vencimiento and self.fecha_vencimiento < hoy:
+            return 'El cupón está vencido.'
+        if self.usos_maximos is not None and self.usos_actuales >= self.usos_maximos:
+            return 'El cupón alcanzó su límite de usos.'
+        return None
+
+    def __str__(self):
+        return f"{self.codigo} ({self.porcentaje}% OFF)"
+
+
+class Pedido(models.Model):
     ESTADOS = [
         ('Pendiente WhatsApp', 'Pendiente WhatsApp'),
         ('Pagado', 'Pagado'),
@@ -209,6 +244,7 @@ class PedidoCliente(models.Model):
     metodo_envio = models.CharField(max_length=100, blank=True)
     codigo_postal_envio = models.CharField(max_length=8, blank=True)
     estado = models.CharField(max_length=30, choices=ESTADOS, default='Pendiente WhatsApp')
+    cupon_codigo = models.CharField(max_length=40, blank=True, verbose_name="Cupón aplicado")
     fecha_pedido = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -227,3 +263,26 @@ class PedidoCliente(models.Model):
     def __str__(self):
         return f"Pedido #{self.pk} - ${self.total}"
 
+
+class ItemPedido(models.Model):
+    pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name='items', verbose_name="Pedido")
+    producto = models.ForeignKey(
+        Producto, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='items_pedido', verbose_name="Producto"
+    )
+    nombre_producto = models.CharField(max_length=200, verbose_name="Producto (al momento de la compra)")
+    talle = models.CharField(max_length=30, blank=True, verbose_name="Talle")
+    color = models.CharField(max_length=50, blank=True, verbose_name="Color")
+    cantidad = models.PositiveIntegerField(default=1, verbose_name="Cantidad")
+    precio_unitario = models.DecimalField(max_digits=12, decimal_places=2, verbose_name="Precio unitario")
+
+    class Meta:
+        verbose_name = "\u00cdtem de pedido"
+        verbose_name_plural = "\u00cdtems del pedido"
+
+    @property
+    def subtotal(self):
+        return (self.precio_unitario or 0) * self.cantidad
+
+    def __str__(self):
+        return f"{self.cantidad}x {self.nombre_producto}"

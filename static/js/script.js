@@ -1150,9 +1150,9 @@ document.addEventListener('click', e => {
   }
 });
 
-// APLICAR CÓDIGO DE DESCUENTO
+// APLICAR CÓDIGO DE DESCUENTO (validado en backend)
 if (btnApplyCoupon && couponCodeInput) {
-  btnApplyCoupon.addEventListener('click', () => {
+  btnApplyCoupon.addEventListener('click', async () => {
     const code = couponCodeInput.value.trim().toUpperCase();
     if (!code) {
       if (couponFeedback) {
@@ -1162,19 +1162,35 @@ if (btnApplyCoupon && couponCodeInput) {
       return;
     }
 
-    const validCoupons = ['AROMODA10', 'CLUB10', 'BIENVENIDA', 'MARKOVA10', 'DESCUENTO10', 'SS27'];
-    if (validCoupons.includes(code) || code.includes('10')) {
-      appliedCoupon = { code: code, discountPct: 0.10 };
-      if (couponFeedback) {
-        couponFeedback.className = 'coupon-feedback success';
-        couponFeedback.textContent = `¡Código ${code} aplicado! Tenés 10% OFF en tu compra.`;
+    btnApplyCoupon.disabled = true;
+    try {
+      const res = await fetch(`/api/cupones/validar/?codigo=${encodeURIComponent(code)}`);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.valido) {
+        appliedCoupon = {
+          code: data.codigo || code,
+          discountPct: (Number(data.porcentaje) || 0) / 100
+        };
+        if (couponFeedback) {
+          couponFeedback.className = 'coupon-feedback success';
+          couponFeedback.textContent = data.message || `¡Código ${appliedCoupon.code} aplicado!`;
+        }
+        renderCart();
+      } else {
+        appliedCoupon = null;
+        if (couponFeedback) {
+          couponFeedback.className = 'coupon-feedback error';
+          couponFeedback.textContent = data.message || 'Código no válido o expirado.';
+        }
+        renderCart();
       }
-      renderCart();
-    } else {
+    } catch (err) {
       if (couponFeedback) {
         couponFeedback.className = 'coupon-feedback error';
-        couponFeedback.textContent = 'Código no válido o expirado.';
+        couponFeedback.textContent = 'No se pudo validar el cupón. Intentá de nuevo.';
       }
+    } finally {
+      btnApplyCoupon.disabled = false;
     }
   });
 }
@@ -1652,30 +1668,49 @@ if (btnConfirmOrder) {
 
     let pedidoId = null;
     try {
-      const res = await fetch('/api/pedidos/registrar/', {
+      const res = await fetch('/api/pedidos/', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          items: cart.map(i => ({ id: i.id, name: i.name, size: i.size, color: i.color, qty: i.qty, price: i.price })),
+          items: cart.map(i => ({ id: i.id, name: i.name, size: i.size, color: i.color, qty: i.qty })),
+          cupon: appliedCoupon ? appliedCoupon.code : '',
           usa_descuento: descuento > 0,
           costo_envio: checkoutData.shippingCost || 0,
           metodo_envio: `${checkoutData.shippingMethod} (${checkoutData.paymentMethod.toUpperCase()})`,
           codigo_postal_envio: checkoutData.cp || (clienteActual ? clienteActual.codigo_postal : '')
         })
       });
-      const data = await res.json();
-      if (res.ok && data.status === 'ok') {
-        pedidoId = data.pedido_id;
-        if (descuento > 0 && clienteActual) clienteActual.descuento_primera_compra_disponible = false;
-        refreshClienteSesion();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.status !== 'ok') {
+        if (step3Error) {
+          step3Error.textContent = data.message || 'No se pudo procesar el pedido. Verificá el stock disponible.';
+        }
+        btnConfirmOrder.disabled = false;
+        btnConfirmOrder.textContent = 'CONFIRMAR PEDIDO';
+        fetchProducts();
+        return;
       }
+
+      pedidoId = data.pedido_id;
+      if (typeof data.total === 'number') {
+        checkoutData.totalFinal = data.total;
+      }
+      if (descuento > 0 && clienteActual && !appliedCoupon) {
+        clienteActual.descuento_primera_compra_disponible = false;
+      }
+      appliedCoupon = null;
+      refreshClienteSesion();
+      fetchProducts();
     } catch (err) {
-      // Si falla la red, asignamos número correlativo estético
-      pedidoId = Math.floor(1000 + Math.random() * 9000);
+      if (step3Error) {
+        step3Error.textContent = 'Error de conexión con el servidor. No se registró el pedido; intentá nuevamente.';
+      }
+      btnConfirmOrder.disabled = false;
+      btnConfirmOrder.textContent = 'CONFIRMAR PEDIDO';
+      return;
     }
 
-    if (!pedidoId) pedidoId = Math.floor(1000 + Math.random() * 9000);
     checkoutData.orderId = pedidoId;
 
     // Guardar pedido en objeto e historial local

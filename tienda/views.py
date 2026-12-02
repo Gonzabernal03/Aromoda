@@ -12,11 +12,12 @@ from decimal import Decimal, InvalidOperation
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.db.models import F
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from .models import (
-    Producto, Categoria, SuscripcionNewsletter, PerfilCliente, PedidoCliente, calcular_edad
+    Producto, Categoria, SuscripcionNewsletter, PerfilCliente, Pedido, ItemPedido, Cupon, calcular_edad
 )
 
 
@@ -492,56 +493,179 @@ def api_auth_perfil(request):
     return JsonResponse({'status': 'ok', 'autenticado': True, 'cliente': _serializar_cliente(perfil)})
 
 
+class PedidoInvalido(Exception):
+    """Error de negocio que aborta la transacción y se devuelve como HTTP 400."""
+
+    def __init__(self, mensaje, **extra):
+        super().__init__(mensaje)
+        self.mensaje = mensaje
+        self.extra = extra
+
+
+def _buscar_cupon(codigo):
+    """Devuelve (cupon, None) si es válido o (None, mensaje_error)."""
+    codigo = (codigo or '').strip().upper()
+    if not codigo:
+        return None, None
+    cupon = Cupon.objects.filter(codigo=codigo).first()
+    if not cupon:
+        return None, 'Código de cupón inexistente.'
+    motivo = cupon.motivo_invalido()
+    if motivo:
+        return None, motivo
+    return cupon, None
+
+
+def api_cupones_validar(request):
+    """GET /api/cupones/validar/?codigo=XXX -> valida el cupón del lado del servidor."""
+    if request.method != 'GET':
+        return JsonResponse({'status': 'error', 'message': 'Método no permitido'}, status=405)
+    codigo = request.GET.get('codigo', '')
+    if not codigo.strip():
+        return JsonResponse({'status': 'error', 'valido': False, 'message': 'Ingresá un código para aplicar.'}, status=400)
+    cupon, error = _buscar_cupon(codigo)
+    if error:
+        return JsonResponse({'status': 'error', 'valido': False, 'message': error}, status=400)
+    return JsonResponse({
+        'status': 'ok', 'valido': True, 'codigo': cupon.codigo, 'porcentaje': cupon.porcentaje,
+        'message': f'¡Código {cupon.codigo} aplicado! Tenés {cupon.porcentaje}% OFF en tu compra.',
+    })
+
+
+@transaction.atomic
+def _crear_pedido_transaccional(perfil, d):
+    """
+    Crea el pedido de forma atómica:
+    1. Bloquea las filas de producto (select_for_update) para evitar sobreventa concurrente.
+    2. Valida existencia, estado activo y stock suficiente de cada prenda.
+    3. Toma el precio REAL desde la base de datos (nunca el enviado por el navegador).
+    4. Valida cupón / beneficio Club en el servidor.
+    5. Descuenta stock, suma vendidos y registra Pedido + ItemPedido.
+    Cualquier PedidoInvalido revierte todo (rollback).
+    """
+    items = d.get('items') or []
+    if not isinstance(items, list) or not items:
+        raise PedidoInvalido('El carrito está vacío.')
+
+    # Agrupar cantidades por producto (el mismo producto puede venir en distintos talles/colores)
+    lineas = []
+    cantidades_por_producto = {}
+    for it in items:
+        try:
+            prod_id = int(it.get('id'))
+            qty = int(it.get('qty', 1))
+        except (TypeError, ValueError):
+            raise PedidoInvalido('Datos del pedido inválidos.')
+        if qty < 1:
+            raise PedidoInvalido('La cantidad de cada prenda debe ser al menos 1.')
+        lineas.append((prod_id, qty, str(it.get('size', ''))[:30], str(it.get('color', ''))[:50]))
+        cantidades_por_producto[prod_id] = cantidades_por_producto.get(prod_id, 0) + qty
+
+    productos = {
+        p.id: p for p in Producto.objects.select_for_update().filter(id__in=cantidades_por_producto.keys())
+    }
+
+    for prod_id, cantidad in cantidades_por_producto.items():
+        prod = productos.get(prod_id)
+        if not prod or not prod.activo:
+            raise PedidoInvalido(f'El producto #{prod_id} ya no está disponible.', producto_id=prod_id)
+        if prod.stock < cantidad:
+            raise PedidoInvalido(
+                f'Stock insuficiente para "{prod.nombre}": pediste {cantidad} y hay {max(prod.stock, 0)} disponible(s).',
+                producto_id=prod.id, stock_disponible=max(prod.stock, 0), cantidad_solicitada=cantidad,
+            )
+
+    subtotal = sum(Decimal(productos[pid].precio) * qty for pid, qty, _, _ in lineas)
+
+    # Descuentos validados en el servidor (no acumulables: se aplica el mayor)
+    descuento = Decimal('0')
+    cupon_aplicado = None
+    usa_beneficio_club = False
+
+    codigo_cupon = str(d.get('cupon', '') or '').strip()
+    if codigo_cupon:
+        cupon_aplicado, error = _buscar_cupon(codigo_cupon)
+        if error:
+            raise PedidoInvalido(error)
+        cupon_aplicado = Cupon.objects.select_for_update().get(pk=cupon_aplicado.pk)
+        descuento = (subtotal * Decimal(cupon_aplicado.porcentaje) / Decimal('100')).quantize(Decimal('1'))
+
+    if perfil and not perfil.descuento_primera_compra_usado and d.get('usa_descuento'):
+        desc_club = (subtotal * Decimal('0.10')).quantize(Decimal('1'))
+        if desc_club > descuento:
+            descuento = desc_club
+            cupon_aplicado = None
+            usa_beneficio_club = True
+
+    try:
+        costo_envio = max(Decimal(str(d.get('costo_envio', 0) or 0)), Decimal('0'))
+    except (InvalidOperation, TypeError, ValueError):
+        raise PedidoInvalido('Costo de envío inválido.')
+
+    items_snapshot = [
+        {'id': pid, 'name': productos[pid].nombre, 'size': size, 'color': color,
+         'qty': qty, 'price': float(productos[pid].precio)}
+        for pid, qty, size, color in lineas
+    ]
+
+    pedido = Pedido.objects.create(
+        cliente=perfil, items_json=items_snapshot, subtotal=subtotal,
+        descuento_aplicado=descuento, costo_envio=costo_envio,
+        total=subtotal - descuento + costo_envio,
+        metodo_envio=str(d.get('metodo_envio', ''))[:100],
+        codigo_postal_envio=str(d.get('codigo_postal_envio', ''))[:8],
+        cupon_codigo=cupon_aplicado.codigo if cupon_aplicado else ('CLUB AROMODA' if usa_beneficio_club else ''),
+        estado='Pendiente WhatsApp',
+    )
+    ItemPedido.objects.bulk_create([
+        ItemPedido(
+            pedido=pedido, producto=productos[pid], nombre_producto=productos[pid].nombre,
+            talle=size, color=color, cantidad=qty, precio_unitario=productos[pid].precio,
+        )
+        for pid, qty, size, color in lineas
+    ])
+
+    # Descuento real de stock con expresiones F (seguro ante concurrencia)
+    for prod_id, cantidad in cantidades_por_producto.items():
+        Producto.objects.filter(pk=prod_id).update(
+            stock=F('stock') - cantidad, vendidos=F('vendidos') + cantidad
+        )
+
+    if cupon_aplicado:
+        Cupon.objects.filter(pk=cupon_aplicado.pk).update(usos_actuales=F('usos_actuales') + 1)
+    if usa_beneficio_club:
+        perfil.descuento_primera_compra_usado = True
+        perfil.save(update_fields=['descuento_primera_compra_usado'])
+
+    return pedido
+
+
 @csrf_exempt
-def api_pedidos_registrar(request):
+def api_pedidos(request):
+    """
+    POST /api/pedidos/  (alias compatible: /api/pedidos/registrar/)
+    Registra un pedido validando stock, precios y cupones en el servidor.
+    """
     if request.method != 'POST':
         return JsonResponse({'status': 'error', 'message': 'Método no permitido'}, status=405)
 
-    d = _json_body(request)
-    items = d.get('items') or []
-    if not isinstance(items, list) or not items:
-        return JsonResponse({'status': 'error', 'message': 'El carrito está vacío.'}, status=400)
-
-    items_limpios = []
-    subtotal = Decimal('0')
     try:
-        for it in items:
-            qty = max(1, int(it.get('qty', 1)))
-            price = Decimal(str(it.get('price', 0)))
-            subtotal += price * qty
-            items_limpios.append({
-                'id': it.get('id'), 'name': str(it.get('name', ''))[:200],
-                'size': str(it.get('size', ''))[:30], 'color': str(it.get('color', ''))[:50],
-                'qty': qty, 'price': float(price),
-            })
-        costo_envio = Decimal(str(d.get('costo_envio', 0) or 0))
-    except (InvalidOperation, TypeError, ValueError):
-        return JsonResponse({'status': 'error', 'message': 'Datos del pedido inválidos.'}, status=400)
-
-    perfil = _perfil_de(request)
-    descuento = Decimal('0')
-    usa_beneficio = False
-    if perfil and not perfil.descuento_primera_compra_usado and d.get('usa_descuento'):
-        descuento = (subtotal * Decimal('0.10')).quantize(Decimal('1'))
-        usa_beneficio = True
-
-    with transaction.atomic():
-        pedido = PedidoCliente.objects.create(
-            cliente=perfil, items_json=items_limpios, subtotal=subtotal,
-            descuento_aplicado=descuento, costo_envio=costo_envio,
-            total=subtotal - descuento + costo_envio,
-            metodo_envio=str(d.get('metodo_envio', ''))[:100],
-            codigo_postal_envio=str(d.get('codigo_postal_envio', ''))[:8],
-            estado='Pendiente WhatsApp',
-        )
-        if usa_beneficio:
-            perfil.descuento_primera_compra_usado = True
-            perfil.save(update_fields=['descuento_primera_compra_usado'])
+        pedido = _crear_pedido_transaccional(_perfil_de(request), _json_body(request))
+    except PedidoInvalido as e:
+        return JsonResponse({'status': 'error', 'message': e.mensaje, **e.extra}, status=400)
 
     return JsonResponse({
         'status': 'ok', 'pedido_id': pedido.pk,
-        'descuento_aplicado': float(descuento), 'total': float(pedido.total),
-    })
+        'subtotal': float(pedido.subtotal),
+        'descuento_aplicado': float(pedido.descuento_aplicado),
+        'costo_envio': float(pedido.costo_envio),
+        'total': float(pedido.total),
+        'cupon': pedido.cupon_codigo,
+    }, status=201)
+
+
+# Alias retrocompatible usado por el frontend existente
+api_pedidos_registrar = api_pedidos
 
 
 _MODELO_GEMINI_ACTIVO = None
