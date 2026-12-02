@@ -1,6 +1,7 @@
 import csv
 
 from django.contrib import admin
+from django.db.models import F
 from django.http import HttpResponse
 from django.utils.html import format_html
 
@@ -27,14 +28,67 @@ class CategoriaAdmin(admin.ModelAdmin):
     prepopulated_fields = {'slug': ('nombre',)}
 
 
+class AlertaStockFilter(admin.SimpleListFilter):
+    title = 'estado de stock'
+    parameter_name = 'alerta_stock'
+
+    def lookups(self, request, model_admin):
+        return [
+            ('en_alerta', 'En alerta (Crítico / Agotado)'),
+            ('agotado', 'Agotado (stock = 0)'),
+            ('preventivo', 'Preventivo (<= 125% mínimo)'),
+            ('ok', 'Stock saludable (> 125%)'),
+        ]
+
+    def queryset(self, request, queryset):
+        val = self.value()
+        if val == 'en_alerta':
+            return queryset.filter(stock__lte=F('stock_minimo'))
+        if val == 'agotado':
+            return queryset.filter(stock__lte=0)
+        if val == 'preventivo':
+            return queryset.annotate(
+                _stock_100=F('stock') * 100,
+                _umbral_prev=F('stock_minimo') * 125,
+            ).filter(
+                stock__gt=F('stock_minimo'),
+                _stock_100__lte=F('_umbral_prev'),
+            )
+        if val == 'ok':
+            return queryset.annotate(
+                _stock_100=F('stock') * 100,
+                _umbral_prev=F('stock_minimo') * 125,
+            ).filter(_stock_100__gt=F('_umbral_prev'))
+        return queryset
+
+
 @admin.register(Producto)
 class ProductoAdmin(admin.ModelAdmin):
-    list_display = ('id', 'preview_imagen', 'nombre', 'categoria', 'cat', 'precio', 'precio_ant', 'stock', 'vendidos', 'badge', 'activo')
-    list_editable = ('precio', 'precio_ant', 'stock', 'badge', 'activo')
-    list_filter = ('categoria', 'cat', 'badge', 'activo')
+    list_display = (
+        'id', 'preview_imagen', 'nombre', 'categoria', 'precio',
+        'stock', 'stock_minimo', 'estado_stock', 'vendidos', 'badge', 'activo',
+    )
+    list_editable = ('precio', 'stock', 'stock_minimo', 'badge', 'activo')
+    list_filter = (AlertaStockFilter, 'categoria', 'badge', 'activo')
     search_fields = ('nombre', 'descripcion', 'cat', 'categoria__nombre')
-    readonly_fields = ('preview_imagen_detalle',)
+    readonly_fields = ('preview_imagen_detalle', 'estado_stock')
     ordering = ('id',)
+
+    @admin.display(description='Alerta Stock')
+    def estado_stock(self, obj):
+        nivel = obj.nivel_alerta_stock
+        estilos = {
+            'agotado': ('#b91c1c', '#fee2e2', 'AGOTADO'),
+            'critico': ('#c2410c', '#ffedd5', 'CRÍTICO'),
+            'preventivo': ('#a16207', '#fef9c3', 'PREVENTIVO'),
+            'ok': ('#15803d', '#dcfce7', 'OK'),
+        }
+        color, bg, label = estilos[nivel]
+        return format_html(
+            '<span style="display:inline-block;padding:3px 8px;border-radius:12px;'
+            'font-size:11px;font-weight:700;color:{};background:{};white-space:nowrap;">{}</span>',
+            color, bg, label,
+        )
 
     @admin.display(description='Imagen')
     def preview_imagen(self, obj):

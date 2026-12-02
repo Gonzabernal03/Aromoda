@@ -68,6 +68,7 @@ class Producto(models.Model):
     imagen1 = models.URLField(max_length=600, blank=True, verbose_name="Imagen Principal (URL)")
     imagen2 = models.URLField(max_length=600, blank=True, verbose_name="Imagen Secundaria / Hover (URL)")
     stock = models.IntegerField(default=0, verbose_name="Stock disponible")
+    stock_minimo = models.PositiveIntegerField(default=5, verbose_name="Stock mínimo de alerta")
     vendidos = models.IntegerField(default=0, verbose_name="Cantidad vendidos")
     activo = models.BooleanField(default=True, verbose_name="Activo en tienda")
     creado_el = models.DateTimeField(auto_now_add=True)
@@ -91,6 +92,20 @@ class Producto(models.Model):
             if cat_obj:
                 self.categoria = cat_obj
         super().save(*args, **kwargs)
+
+    @property
+    def en_alerta(self):
+        return self.stock <= self.stock_minimo
+
+    @property
+    def nivel_alerta_stock(self):
+        if self.stock <= 0:
+            return 'agotado'
+        if self.stock <= self.stock_minimo:
+            return 'critico'
+        if self.stock_minimo > 0 and self.stock * 100 <= self.stock_minimo * 125:
+            return 'preventivo'
+        return 'ok'
 
     @property
     def imagen_principal_url(self):
@@ -122,6 +137,9 @@ class Producto(models.Model):
             "imagen1": imagen_principal,
             "imagen2": self.imagen2 or imagen_principal,
             "stock": self.stock,
+            "stock_minimo": self.stock_minimo,
+            "en_alerta": self.en_alerta,
+            "nivel_alerta_stock": self.nivel_alerta_stock,
             "vendidos": self.vendidos,
         }
 

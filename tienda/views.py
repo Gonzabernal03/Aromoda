@@ -92,6 +92,48 @@ def api_productos(request):
     return JsonResponse(data, safe=False)
 
 
+def api_alertas_stock(request):
+    """
+    Devuelve los productos activos cuyo stock se encuentra en nivel crítico/agotado
+    (<= 100% del stock_minimo) o preventivo (<= 125% del stock_minimo).
+    """
+    if request.method != 'GET':
+        return JsonResponse({'status': 'error', 'message': 'Método no permitido'}, status=405)
+
+    productos = Producto.objects.filter(activo=True).select_related('categoria').order_by('stock', 'id')
+    criticos = []
+    preventivos = []
+
+    for p in productos:
+        nivel = p.nivel_alerta_stock
+        if nivel == 'ok':
+            continue
+        porcentaje = round((p.stock / p.stock_minimo) * 100, 1) if p.stock_minimo > 0 else 0.0
+        item = {
+            'id': p.id,
+            'nombre': p.nombre,
+            'categoria': p.categoria.nombre if p.categoria else (p.cat or ''),
+            'stock': p.stock,
+            'stock_minimo': p.stock_minimo,
+            'en_alerta': p.en_alerta,
+            'nivel': nivel,
+            'porcentaje_minimo': porcentaje,
+        }
+        if nivel in ('agotado', 'critico'):
+            criticos.append(item)
+        else:
+            preventivos.append(item)
+
+    return JsonResponse({
+        'total_alertas': len(criticos) + len(preventivos),
+        'total_criticos': len(criticos),
+        'total_preventivos': len(preventivos),
+        'criticos': criticos,
+        'preventivos': preventivos,
+        'alertas': criticos + preventivos,
+    })
+
+
 @csrf_exempt
 def api_newsletter(request):
     """

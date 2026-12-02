@@ -24,6 +24,7 @@ urlpatterns = [
     # API endpoints
     path('api/productos/', views.api_productos, name='api_productos'),
     path('api/categorias/', views.api_categorias, name='api_categorias'),
+    path('api/alertas-stock/', views.api_alertas_stock, name='api_alertas_stock'),
     path('api/newsletter/', views.api_newsletter, name='api_newsletter'),
     path('api/cotizar-envio/', views.api_cotizar_envio, name='api_cotizar_envio'),
     path('api/asistente-ia/', views.api_asistente_ia, name='api_asistente_ia'),
