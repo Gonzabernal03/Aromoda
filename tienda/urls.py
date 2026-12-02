@@ -31,6 +31,7 @@ urlpatterns = [
     path('api/exportar-pedidos/', views.api_exportar_pedidos, name='api_exportar_pedidos'),
     path('api/newsletter/', views.api_newsletter, name='api_newsletter'),
     path('api/cotizar-envio/', views.api_cotizar_envio, name='api_cotizar_envio'),
+    path('api/chat/', views.api_chat, name='api_chat'),
     path('api/asistente-ia/', views.api_asistente_ia, name='api_asistente_ia'),
 
     # Club Aromoda

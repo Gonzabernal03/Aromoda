@@ -380,11 +380,11 @@ function applyFilters() {
   filteredProducts = products.filter(p => {
     const targetCat = currentCategory.toLowerCase();
     const catMatch = targetCat === 'all' ||
-                     p.cat === targetCat ||
-                     p.catSlug === targetCat ||
-                     (p.categoryId && p.categoryId === targetCat);
+      p.cat === targetCat ||
+      p.catSlug === targetCat ||
+      (p.categoryId && p.categoryId === targetCat);
     const searchMatch = p.name.toLowerCase().includes(currentSearch) ||
-                        p.description.toLowerCase().includes(currentSearch);
+      p.description.toLowerCase().includes(currentSearch);
     return catMatch && searchMatch;
   });
   renderSlider(filteredProducts);
@@ -511,7 +511,7 @@ function renderModalThumbs() {
     btn.dataset.src = src;
     btn.setAttribute('aria-label', `Ver foto ${idx + 1} de la prenda`);
     btn.innerHTML = `<img src="${src}" alt="Miniatura ${idx + 1}" loading="lazy" />`;
-    
+
     // Al hacer clic o pasar el mouse sobre la miniatura cambia de inmediato
     btn.addEventListener('click', () => setModalImage(modalProduct.images.indexOf(src)));
     btn.addEventListener('mouseenter', () => setModalImage(modalProduct.images.indexOf(src)));
@@ -1903,7 +1903,7 @@ if (btnShareWhatsapp) {
   btnShareWhatsapp.addEventListener('click', () => {
     if (!modalProduct) return;
     const productName = modalProduct.name || (modalTitle ? modalTitle.textContent.trim() : 'esta prenda');
-    
+
     // Talle y color seleccionados (si aplica)
     const specs = [];
     if (selectedSize && selectedSize !== 'Unico') specs.push(`Talle ${selectedSize}`);
@@ -2271,8 +2271,8 @@ function detectProductBodyZone(product) {
 
   // Términos para Parte Inferior (pantalones, shorts, polleras, calzas, jeans, bermudas, etc.)
   const lowerTerms = [
-    'pantalon', 'pantalón', 'pantalones', 'short', 'shorts', 
-    'pollera', 'polleras', 'falda', 'faldas', 'calza', 'calzas', 
+    'pantalon', 'pantalón', 'pantalones', 'short', 'shorts',
+    'pollera', 'polleras', 'falda', 'faldas', 'calza', 'calzas',
     'jean', 'jeans', 'bermuda', 'bermudas', 'palazzo', 'jogging', 'pant'
   ];
 
@@ -2486,7 +2486,7 @@ function formatAiText(raw) {
 }
 
 // Función global para abrir producto en modal/detalle desde las sugerencias del chat
-window.abrirProductoDesdeChat = function(identificador) {
+window.abrirProductoDesdeChat = function (identificador) {
   if (!identificador) return;
   const target = String(identificador).trim().toLowerCase();
   let found = null;
@@ -2500,10 +2500,10 @@ window.abrirProductoDesdeChat = function(identificador) {
   // 2. Búsqueda por coincidencia exacta o parcial de nombre en array products
   if (!found && Array.isArray(products)) {
     found = products.find(p => (p.name || '').trim().toLowerCase() === target) ||
-            products.find(p => {
-              const pNom = (p.name || '').trim().toLowerCase();
-              return pNom && (pNom.includes(target) || target.includes(pNom));
-            });
+      products.find(p => {
+        const pNom = (p.name || '').trim().toLowerCase();
+        return pNom && (pNom.includes(target) || target.includes(pNom));
+      });
   }
 
   // 3. Búsqueda en tarjetas del DOM como respaldo
@@ -2610,7 +2610,7 @@ async function sendAiMessage(userText) {
       producto_actual: getAiCurrentProduct()
     };
 
-    const res = await fetch('/api/asistente-ia/', {
+    const res = await fetch('/api/chat/', {
       method: 'POST',
       credentials: 'same-origin',
       headers: getCsrfHeaders({
