@@ -7,6 +7,29 @@ const PRODUCTS_API_URL = '/api/productos/';
 const BACKUP_SHEET_API = 'https://script.google.com/macros/s/AKfycby5vd7lQwtP7Gk__p7YO-Pe8XS-IIR0G6FyvmMBexX7LBqaNIeEPWRd1ak_gAqdlakJ/exec';
 const WHATSAPP_NUMBER = '5492325590916';
 
+// CSRF HELPER (Django)
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+function getCsrfHeaders(extra = {}) {
+  const token = getCookie('csrftoken');
+  const headers = { ...extra };
+  if (token) headers['X-CSRFToken'] = token;
+  return headers;
+}
+
 // Sin productos hardcodeados: el catalogo proviene exclusivamente de Django
 const HERO_SS27_PRODUCTS = [];
 
@@ -1370,7 +1393,7 @@ if (checkoutLoginForm) {
       const res = await fetch('/api/auth/login/', {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getCsrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ email: email, password: pass })
       });
       const data = await res.json();
@@ -1439,7 +1462,7 @@ if (btnSubmitCheckoutRegister) {
       const res = await fetch('/api/auth/registro/', {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getCsrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           nombre: name,
           email: email,
@@ -1671,7 +1694,7 @@ if (btnConfirmOrder) {
       const res = await fetch('/api/pedidos/', {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getCsrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           items: cart.map(i => ({ id: i.id, name: i.name, size: i.size, color: i.color, qty: i.qty })),
           cupon: appliedCoupon ? appliedCoupon.code : '',
@@ -2045,7 +2068,7 @@ if (clubRegisterForm) {
       const res = await fetch('/api/auth/registro/', {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getCsrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           nombre: nombre,
           email: email,
@@ -2099,7 +2122,7 @@ if (clubLoginForm) {
       const res = await fetch('/api/auth/login/', {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getCsrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ email: email, password: password })
       });
       const data = await res.json();
@@ -2129,7 +2152,11 @@ if (clubLoginForm) {
 if (accountLogoutBtn) {
   accountLogoutBtn.addEventListener('click', async () => {
     try {
-      await fetch('/api/auth/logout/', { method: 'POST', credentials: 'same-origin' });
+      await fetch('/api/auth/logout/', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: getCsrfHeaders()
+      });
     } catch (err) { /* noop */ }
     clienteActual = null;
     updateClubUI();
@@ -2575,9 +2602,10 @@ async function sendAiMessage(userText) {
 
     const res = await fetch('/api/asistente-ia/', {
       method: 'POST',
-      headers: {
+      credentials: 'same-origin',
+      headers: getCsrfHeaders({
         'Content-Type': 'application/json'
-      },
+      }),
       body: JSON.stringify(payload)
     });
 

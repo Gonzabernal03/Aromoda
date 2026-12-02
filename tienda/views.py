@@ -15,12 +15,13 @@ from django.db import transaction
 from django.db.models import F
 from django.shortcuts import render
 from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import ensure_csrf_cookie
 from .models import (
     Producto, Categoria, SuscripcionNewsletter, PerfilCliente, Pedido, ItemPedido, Cupon, calcular_edad
 )
 
 
+@ensure_csrf_cookie
 def index_view(request):
     if hasattr(Categoria, 'activo'):
         categorias = Categoria.objects.filter(activo=True)
@@ -135,7 +136,6 @@ def api_alertas_stock(request):
     })
 
 
-@csrf_exempt
 def api_newsletter(request):
     """
     Registra el email de un suscriptor en la base de datos PostgreSQL.
@@ -305,7 +305,6 @@ def _cotizar_micorreo(cp, paquete):
         return None
 
 
-@csrf_exempt
 def api_cotizar_envio(request):
     """
     Cotiza el envío desde CP 6720. Parámetros (GET o POST JSON/form):
@@ -413,7 +412,6 @@ def _serializar_cliente(perfil):
     }
 
 
-@csrf_exempt
 def api_auth_registro(request):
     if request.method != 'POST':
         return JsonResponse({'status': 'error', 'message': 'Método no permitido'}, status=405)
@@ -461,7 +459,6 @@ def api_auth_registro(request):
                          'cliente': _serializar_cliente(perfil)})
 
 
-@csrf_exempt
 def api_auth_login(request):
     if request.method != 'POST':
         return JsonResponse({'status': 'error', 'message': 'Método no permitido'}, status=405)
@@ -478,7 +475,6 @@ def api_auth_login(request):
     return JsonResponse({'status': 'ok', 'cliente': _serializar_cliente(perfil)})
 
 
-@csrf_exempt
 def api_auth_logout(request):
     if request.method != 'POST':
         return JsonResponse({'status': 'error', 'message': 'Método no permitido'}, status=405)
@@ -640,7 +636,6 @@ def _crear_pedido_transaccional(perfil, d):
     return pedido
 
 
-@csrf_exempt
 def api_pedidos(request):
     """
     POST /api/pedidos/  (alias compatible: /api/pedidos/registrar/)
@@ -921,7 +916,6 @@ def asesor_local_aromoda(mensaje_usuario, catalog_context=None):
     )
 
 
-@csrf_exempt
 def api_asistente_ia(request):
     """
     Endpoint del Agente de IA Asistente Aromoda impulsado por Gemini REST API
