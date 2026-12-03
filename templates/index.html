@@ -171,62 +171,62 @@
           <span id="cart-count" class="cart-count">0</span>
         </button>
       </div>
-
-      <!-- ========================================= -->
-      <!-- CARRITO LATERAL (DRAWER) -->
-      <!-- ========================================= -->
-      <div id="cart-overlay" class="cart-overlay"></div>
-      <aside id="cart-drawer" class="cart-drawer" aria-label="Carrito de compras">
-        <div class="cart-header">
-          <div class="cart-title-wrap">
-            <h2>Mi Carrito</h2>
-            <span id="cart-drawer-count" class="cart-badge-total">0 prendas</span>
-          </div>
-          <button id="close-cart" type="button" aria-label="Cerrar carrito">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-
-        <!-- Barra dinámica de Envío Gratis -->
-        <div class="free-shipping-progress" id="free-shipping-bar">
-          <div class="shipping-progress-text" id="shipping-progress-text">
-            <span>¡Envío gratis superando $80.000!</span>
-          </div>
-          <div class="shipping-bar-track">
-            <div class="shipping-bar-fill" id="shipping-bar-fill" style="width: 0%;"></div>
-          </div>
-        </div>
-
-        <!-- Productos del carrito -->
-        <div id="cart-items" class="cart-items">
-          <!-- Inyectado por JS -->
-        </div>
-
-        <!-- Resumen y Checkout del Drawer (Etapa 1) -->
-        <div class="cart-footer">
-          <div id="drawer-free-shipping-msg" class="drawer-free-shipping-msg" hidden>
-            <span class="free-shipping-icon">✓</span> Tenés ENVÍO GRATIS !
-          </div>
-          <div class="cart-total-row">
-            <span class="cart-total-label">TOTAL:</span>
-            <strong id="cart-total" class="cart-total-price">$0</strong>
-          </div>
-          <div class="installments-hint" id="cart-drawer-installments">
-            3 cuotas sin interés de $0
-          </div>
-          <button id="btn-go-to-cart" type="button" class="btn-drawer-cart">
-            IR AL CARRITO
-          </button>
-          <button id="drawer-continue-shopping" type="button" class="drawer-continue-link">
-            Seguir comprando
-          </button>
-        </div>
-      </aside>
     </div>
   </header>
+
+  <!-- ========================================= -->
+  <!-- CARRITO LATERAL (DRAWER FUERA DEL HEADER) -->
+  <!-- ========================================= -->
+  <div id="cart-overlay" class="cart-overlay"></div>
+  <aside id="cart-drawer" class="cart-drawer" aria-label="Carrito de compras">
+    <div class="cart-header">
+      <div class="cart-title-wrap">
+        <h2>Mi Carrito</h2>
+        <span id="cart-drawer-count" class="cart-badge-total">0 prendas</span>
+      </div>
+      <button id="close-cart" type="button" aria-label="Cerrar carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Barra dinámica de Envío Gratis -->
+    <div class="free-shipping-progress" id="free-shipping-bar">
+      <div class="shipping-progress-text" id="shipping-progress-text">
+        <span>¡Envío gratis superando $80.000!</span>
+      </div>
+      <div class="shipping-bar-track">
+        <div class="shipping-bar-fill" id="shipping-bar-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Productos del carrito -->
+    <div id="cart-items" class="cart-items">
+      <!-- Inyectado por JS -->
+    </div>
+
+    <!-- Resumen y Checkout del Drawer (Etapa 1) -->
+    <div class="cart-footer">
+      <div id="drawer-free-shipping-msg" class="drawer-free-shipping-msg" hidden>
+        <span class="free-shipping-icon">✓</span> Tenés ENVÍO GRATIS !
+      </div>
+      <div class="cart-total-row">
+        <span class="cart-total-label">TOTAL:</span>
+        <strong id="cart-total" class="cart-total-price">$0</strong>
+      </div>
+      <div class="installments-hint" id="cart-drawer-installments">
+        3 cuotas sin interés de $0
+      </div>
+      <button id="btn-go-to-cart" type="button" class="btn-drawer-cart">
+        IR AL CARRITO
+      </button>
+      <button id="drawer-continue-shopping" type="button" class="drawer-continue-link">
+        Seguir comprando
+      </button>
+    </div>
+  </aside>
 
   <!-- :::::::::::::: PÁGINA INSTITUCIONAL AISLADA (oculta por defecto) :::::::::::::: -->
   <section id="info-page-view" class="info-page" aria-label="Información institucional" hidden>
