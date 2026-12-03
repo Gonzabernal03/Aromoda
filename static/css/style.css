@@ -3998,6 +3998,119 @@ footer,
   color: #000000;
 }
 
+/* Tarjetas minimalistas clicables de productos en Asistente IA */
+.ai-product-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 7px;
+  width: 100%;
+}
+
+.ai-prod-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e6e2da;
+  border-radius: 10px;
+  padding: 7px 10px 7px 7px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+  box-shadow: 0 1px 4px rgba(17, 17, 17, 0.04);
+}
+
+.ai-prod-card:hover {
+  border-color: #111111;
+  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.09);
+  transform: translateY(-1px);
+}
+
+.ai-prod-thumb {
+  width: 52px;
+  height: 62px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #f3f1ed;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.ai-prod-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ai-prod-placeholder {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #8c867c;
+}
+
+.ai-prod-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-prod-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #141414;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-prod-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ai-prod-price {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #2b2b2b;
+}
+
+.ai-prod-soldout {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a63a3a;
+  background: #fdf2f2;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.ai-prod-cta {
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #6b665d;
+  margin-top: 2px;
+  transition: color 0.18s ease;
+}
+
+.ai-prod-card:hover .ai-prod-cta {
+  color: #111111;
+}
+
 /* Botón interactivo de prenda sugerida por el Asistente de IA */
 .ai-product-link-btn {
   display: inline-flex;

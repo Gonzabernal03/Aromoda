@@ -32,7 +32,7 @@ def _fmt_precio(valor):
 def cargar_catalogo_real():
     """
     Lee el catálogo real activo directamente desde la base de datos de Django,
-    incluyendo nombre, categoría, precio, talles, colores y stock exacto.
+    incluyendo nombre, categoría, precio, talles, colores, stock exacto e imagen resuelta.
     """
     productos = Producto.objects.filter(activo=True).select_related('categoria').order_by('id')
     return [
@@ -49,9 +49,91 @@ def cargar_catalogo_real():
             'en_alerta': p.en_alerta,
             'badge': p.badge or '',
             'descripcion': p.descripcion or '',
+            'imagen': p.imagen_principal_url,
+            'url': f'/#producto-{p.id}',
         }
         for p in productos
     ]
+
+
+def serializar_tarjeta_producto(prod):
+    """
+    Normaliza un Producto (instancia ORM o dict de cargar_catalogo_real) al formato
+    de tarjeta visual para /api/chat/ y /api/simulador-whatsapp/.
+    """
+    if isinstance(prod, dict):
+        pid = prod['id']
+        return {
+            'id': pid,
+            'nombre': prod.get('nombre', ''),
+            'precio': prod.get('precio', 0),
+            'stock': prod.get('stock', 0),
+            'imagen': prod.get('imagen', '') or '',
+            'url': prod.get('url') or f'/#producto-{pid}',
+        }
+    return {
+        'id': prod.id,
+        'nombre': prod.nombre,
+        'precio': prod.precio,
+        'stock': prod.stock,
+        'imagen': prod.imagen_principal_url,
+        'url': f'/#producto-{prod.id}',
+    }
+
+
+def limpiar_marcadores_ver(texto):
+    """Elimina marcadores crudos [[VER:...]] conservando saltos de línea y formato."""
+    sin_tags = re.sub(r'[ \t]*\[\[VER:[^\]]+\]\]', '', str(texto or ''))
+    return re.sub(r' {2,}', ' ', sin_tags).strip()
+
+
+def extraer_productos_mencionados(texto_respuesta, catalogo, max_items=4):
+    """
+    Detecta qué prendas reales del catálogo activo aparecen en la respuesta
+    (por marcadores [[VER:...]] o por coincidencia de nombre) y devuelve hasta max_items tarjetas.
+    """
+    if not texto_respuesta or not catalogo:
+        return []
+
+    por_id = {}
+    orden_ids = []
+
+    def _agregar(item):
+        pid = item['id']
+        if pid not in por_id and len(orden_ids) < max_items:
+            por_id[pid] = item
+            orden_ids.append(pid)
+
+    # 1. Coincidencias explícitas por marcador [[VER:Nombre]] en orden de aparición
+    for match in re.finditer(r'\[\[VER:\s*([^\]]+)\]\]', str(texto_respuesta), flags=re.IGNORECASE):
+        target = _normalizar(match.group(1))
+        if not target:
+            continue
+        for item in catalogo:
+            nom = _normalizar(item['nombre'])
+            if nom == target or (len(target) >= 4 and (target in nom or nom in target)):
+                _agregar(item)
+                break
+        if len(orden_ids) >= max_items:
+            return [serializar_tarjeta_producto(por_id[i]) for i in orden_ids]
+
+    # 2. Coincidencias por nombre completo de producto dentro del texto
+    texto_norm = _normalizar(texto_respuesta)
+    apariciones = []
+    for item in catalogo:
+        nom = _normalizar(item['nombre'])
+        if len(nom) >= 4:
+            pos = texto_norm.find(nom)
+            if pos != -1:
+                apariciones.append((pos, item))
+
+    apariciones.sort(key=lambda x: x[0])
+    for _, item in apariciones:
+        _agregar(item)
+        if len(orden_ids) >= max_items:
+            break
+
+    return [serializar_tarjeta_producto(por_id[i]) for i in orden_ids]
 
 
 def extraer_cp_de_mensaje(mensaje):
@@ -337,8 +419,11 @@ def responder_consulta(mensaje_usuario, historial=None, producto_actual=None):
 
     api_key = os.environ.get('GEMINI_API_KEY', '').strip()
     if not api_key:
+        raw_reply = respuesta_fallback_local(mensaje_usuario, catalogo, cotizacion_cp)
+        productos_sugeridos = extraer_productos_mencionados(raw_reply, catalogo, max_items=4)
         return {
-            'reply': respuesta_fallback_local(mensaje_usuario, catalogo, cotizacion_cp),
+            'reply': limpiar_marcadores_ver(raw_reply),
+            'productos': productos_sugeridos,
             'fuente': 'fallback_local',
             'modelo': None,
             'cp_detectado': cp_detectado,
@@ -386,8 +471,10 @@ def responder_consulta(mensaje_usuario, historial=None, producto_actual=None):
                     txt = (part.get('text') or '').strip()
                     if txt:
                         _MODELO_GEMINI_ACTIVO = modelo
+                        productos_sugeridos = extraer_productos_mencionados(txt, catalogo, max_items=4)
                         return {
-                            'reply': txt,
+                            'reply': limpiar_marcadores_ver(txt),
+                            'productos': productos_sugeridos,
                             'fuente': 'gemini',
                             'modelo': modelo,
                             'cp_detectado': cp_detectado,
@@ -396,8 +483,10 @@ def responder_consulta(mensaje_usuario, historial=None, producto_actual=None):
             logger.warning('Error conectando con Gemini (%s): %s', modelo, exc)
             continue
 
+    raw_fallback = respuesta_fallback_local(mensaje_usuario, catalogo, cotizacion_cp)
     return {
-        'reply': respuesta_fallback_local(mensaje_usuario, catalogo, cotizacion_cp),
+        'reply': limpiar_marcadores_ver(raw_fallback),
+        'productos': extraer_productos_mencionados(raw_fallback, catalogo, max_items=4),
         'fuente': 'fallback_local',
         'modelo': None,
         'cp_detectado': cp_detectado,

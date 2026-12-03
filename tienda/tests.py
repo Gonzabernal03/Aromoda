@@ -300,8 +300,35 @@ class AsistenteIAChatTests(BaseTiendaTestCase):
         data = res.json()
         self.assertEqual(data['fuente'], 'fallback_local')
         self.assertIn('BUZO CANGURO OVERSIZE', data['reply'])
+        self.assertNotIn('[[VER:', data['reply'])
         self.assertIn('6720', data['reply'])
         self.assertIn('GRATIS', data['reply'])
+        self.assertGreaterEqual(len(data['productos']), 1)
+        self.assertLessEqual(len(data['productos']), 4)
+
+    @patch.dict(os.environ, {'GEMINI_API_KEY': ''})
+    def test_chat_devuelve_tarjetas_productos_con_imagen_y_url(self):
+        self.prod_remera.imagen_archivo = 'productos/remera_local.jpg'
+        self.prod_remera.save(update_fields=['imagen_archivo'])
+
+        res = self.client.post(
+            '/api/chat/',
+            data=json.dumps({'message': '¿Tienen remera básica escote v?'}),
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertIn('productos', data)
+        self.assertGreaterEqual(len(data['productos']), 1)
+        self.assertLessEqual(len(data['productos']), 4)
+
+        tarjeta = next((p for p in data['productos'] if p['id'] == self.prod_remera.id), None)
+        self.assertIsNotNone(tarjeta)
+        self.assertEqual(tarjeta['nombre'], 'Remera Básica Escote V')
+        self.assertEqual(tarjeta['precio'], 12000)
+        self.assertEqual(tarjeta['stock'], 15)
+        self.assertEqual(tarjeta['imagen'], '/media/productos/remera_local.jpg')
+        self.assertEqual(tarjeta['url'], f'/#producto-{self.prod_remera.id}')
 
 
 class WhatsAppWebhookYSimuladorTests(BaseTiendaTestCase):
@@ -357,6 +384,35 @@ class WhatsAppWebhookYSimuladorTests(BaseTiendaTestCase):
         data = res.json()
         self.assertEqual(data['intent'], 'estado_pedido')
         self.assertIn('Pagado', data['reply'])
+
+    def test_simulador_whatsapp_devuelve_tarjetas_productos(self):
+        self.prod_buzo.imagen1 = 'https://example.com/buzo.jpg'
+        self.prod_buzo.save(update_fields=['imagen1'])
+
+        csrf_client = Client(enforce_csrf_checks=True)
+        r_page = csrf_client.get('/simulador-whatsapp/')
+        self.assertEqual(r_page.status_code, 200)
+        tok = csrf_client.cookies['csrftoken'].value
+
+        res = csrf_client.post(
+            '/api/simulador-whatsapp/',
+            data=json.dumps({'message': 'Stock de buzos disponibles'}),
+            content_type='application/json',
+            HTTP_X_CSRFTOKEN=tok,
+        )
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertNotIn('[[VER:', data['reply'])
+        self.assertIn('productos', data)
+        self.assertGreaterEqual(len(data['productos']), 1)
+        self.assertLessEqual(len(data['productos']), 4)
+
+        tarjeta = data['productos'][0]
+        self.assertEqual(tarjeta['id'], self.prod_buzo.id)
+        self.assertEqual(tarjeta['nombre'], 'Buzo Canguro Oversize')
+        self.assertEqual(tarjeta['precio'], 32000)
+        self.assertEqual(tarjeta['imagen'], 'https://example.com/buzo.jpg')
+        self.assertEqual(tarjeta['url'], f'/#producto-{self.prod_buzo.id}')
 
 
 class SeguridadCSRFYClubTests(BaseTiendaTestCase):

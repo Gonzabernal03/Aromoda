@@ -2417,8 +2417,10 @@ let newsletterShown = false;
 window.addEventListener('load', () => {
   if (!newsletterShown) {
     setTimeout(() => {
-      // Si la clienta no inició sesión, mostrar invitación al club
-      if (newsletterPopup && !clienteActual) {
+      const enVistaProducto = document.body.classList.contains('product-view-active') ||
+        window.location.hash.startsWith('#producto-');
+      // Si la clienta no inició sesión ni vino directo a ver una prenda, mostrar invitación al club
+      if (newsletterPopup && !clienteActual && !enVistaProducto) {
         openClubModal('registro');
       }
       newsletterShown = true;
@@ -2649,6 +2651,8 @@ function openInfoPageFromHash() {
   }
 }
 
+window.addEventListener('hashchange', openInfoPageFromHash);
+
 document.querySelectorAll('.modal-close, .modal-backdrop').forEach(el => {
   el.addEventListener('click', () => {
     if (newsletterPopup) newsletterPopup.classList.add('hidden');
@@ -2708,19 +2712,14 @@ function escapeHtml(str) {
 
 function formatAiText(raw) {
   if (!raw) return '';
-  // Eliminar cualquier etiqueta HTML cruda proveniente de errores o textos
+  // Eliminar cualquier etiqueta HTML cruda y cualquier marcador [[VER:...]] residual
   let clean = String(raw).replace(/<[^>]*>/g, '');
-  // Renderizar marcadores [[VER:Nombre de la Prenda]] como botones interactivos
-  clean = clean.replace(/\[\[VER:\s*([^\]]+)\]\]/gi, (match, pName) => {
-    const safeName = pName.trim().replace(/"/g, '&quot;');
-    const jsParam = safeName.replace(/'/g, "\\'");
-    return `<button type="button" class="ai-product-link-btn" onclick="window.abrirProductoDesdeChat('${jsParam}')">👗 Ver ${safeName} →</button>`;
-  });
+  clean = clean.replace(/[ \t]*\[\[VER:\s*([^\]]+)\]\]/gi, '');
   // Convertir negritas markdown **texto** a <strong>texto</strong>
   clean = clean.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   // Convertir saltos de línea a <br>
   clean = clean.replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>');
-  return clean;
+  return clean.trim();
 }
 
 // Función global para abrir producto en modal/detalle desde las sugerencias del chat
@@ -2772,7 +2771,56 @@ window.abrirProductoDesdeChat = function (identificador) {
   }
 };
 
-function appendAiMessage(role, text) {
+function createAiProductCards(productos) {
+  if (!Array.isArray(productos) || productos.length === 0) return null;
+  const listEl = document.createElement('div');
+  listEl.className = 'ai-product-cards';
+
+  productos.slice(0, 4).forEach(p => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'ai-prod-card';
+    card.setAttribute('aria-label', `Ver ${p.nombre || 'prenda'}`);
+
+    const thumb = document.createElement('div');
+    thumb.className = 'ai-prod-thumb';
+    if (p.imagen) {
+      const img = document.createElement('img');
+      img.src = p.imagen;
+      img.alt = p.nombre || 'Prenda AROMODA';
+      img.loading = 'lazy';
+      img.addEventListener('error', () => {
+        thumb.innerHTML = '<span class="ai-prod-placeholder">AM</span>';
+      });
+      thumb.appendChild(img);
+    } else {
+      thumb.innerHTML = '<span class="ai-prod-placeholder">AM</span>';
+    }
+
+    const isOut = Number(p.stock) <= 0;
+    const info = document.createElement('div');
+    info.className = 'ai-prod-info';
+    info.innerHTML = `
+      <span class="ai-prod-name">${escapeHtml(p.nombre || '')}</span>
+      <span class="ai-prod-meta">
+        <span class="ai-prod-price">$${formatNumber(p.precio)}</span>
+        ${isOut ? '<span class="ai-prod-soldout">Sin stock</span>' : ''}
+      </span>
+      <span class="ai-prod-cta">Ver prenda →</span>
+    `;
+
+    card.appendChild(thumb);
+    card.appendChild(info);
+    card.addEventListener('click', () => {
+      window.abrirProductoDesdeChat(p.id || p.nombre);
+    });
+    listEl.appendChild(card);
+  });
+
+  return listEl;
+}
+
+function appendAiMessage(role, text, productos = []) {
   if (!aiChatMessages) return;
   const msgWrapper = document.createElement('div');
   msgWrapper.className = `ai-msg ai-msg--${role === 'user' ? 'user' : 'bot'}`;
@@ -2786,6 +2834,11 @@ function appendAiMessage(role, text) {
   }
 
   msgWrapper.appendChild(bubble);
+  if (role !== 'user') {
+    const cardsEl = createAiProductCards(productos);
+    if (cardsEl) msgWrapper.appendChild(cardsEl);
+  }
+
   aiChatMessages.appendChild(msgWrapper);
   aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
 }
@@ -2859,8 +2912,9 @@ async function sendAiMessage(userText) {
 
     const data = await res.json().catch(() => ({}));
     const replyText = data.reply || data.message || 'No se pudo obtener una respuesta en este momento.';
+    const replyProducts = Array.isArray(data.productos) ? data.productos : [];
 
-    appendAiMessage('bot', replyText);
+    appendAiMessage('bot', replyText, replyProducts);
     aiChatHistory.push({ role: 'model', text: replyText });
   } catch (err) {
     console.error('ERROR GEMINI ASISTENTE:', err);

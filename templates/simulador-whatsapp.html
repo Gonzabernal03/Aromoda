@@ -4,257 +4,529 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AROMODA | Simulador WhatsApp Business</title>
+  <title>AROMODA | WhatsApp Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{% static 'css/style.css' %}" />
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
     body {
-      background: #f5f3ef;
-      color: #1f1f1f;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background-color: #faf9f6;
+      color: #161616;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       margin: 0;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
-    .wa-sim-topbar {
+
+    /* Encabezado superior editorial AROMODA */
+    .wb-topbar {
       background: #111111;
       color: #ffffff;
-      padding: 14px 24px;
+      padding: 15px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #2b2b2b;
+      gap: 16px;
+      border-bottom: 1px solid #242424;
     }
-    .wa-sim-brand {
-      letter-spacing: 0.18em;
+
+    .wb-brand {
+      font-size: 0.82rem;
       font-weight: 600;
-      font-size: 0.95rem;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
+      color: #f5f2ec;
     }
-    .wa-sim-back {
-      color: #e5dfd5;
+
+    .wb-back {
+      color: #e8e3da;
       text-decoration: none;
-      font-size: 0.85rem;
-      border: 1px solid #444;
-      padding: 6px 14px;
-      border-radius: 4px;
-      transition: background 0.2s;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 7px 15px;
+      border-radius: 3px;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
     }
-    .wa-sim-back:hover { background: #262626; }
-    .wa-sim-container {
-      max-width: 960px;
-      width: 100%;
-      margin: 28px auto;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 22px;
-      flex: 1;
-    }
-    @media (max-width: 780px) {
-      .wa-sim-container { grid-template-columns: 1fr; }
-    }
-    .wa-sim-panel {
+
+    .wb-back:hover {
       background: #ffffff;
-      border: 1px solid #e4e0d8;
-      border-radius: 10px;
-      padding: 18px;
-      align-self: start;
+      color: #111111;
+      border-color: #ffffff;
     }
-    .wa-sim-panel h2 {
-      font-size: 0.95rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin: 0 0 10px;
+
+    /* Layout principal */
+    .wb-layout {
+      max-width: 1020px;
+      width: 100%;
+      margin: 34px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 28px;
+      flex: 1;
+      align-items: start;
     }
-    .wa-sim-panel p {
-      font-size: 0.84rem;
-      color: #555;
+
+    /* Columna izquierda: Consultas frecuentes */
+    .wb-sidebar {
+      background: #ffffff;
+      border: 1px solid #eae6de;
+      border-radius: 12px;
+      padding: 24px 20px;
+      box-shadow: 0 6px 24px rgba(17, 17, 17, 0.035);
+    }
+
+    .wb-sidebar-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #111111;
+      margin: 0 0 6px;
+    }
+
+    .wb-sidebar-sub {
+      font-size: 0.82rem;
+      color: #6b6862;
       line-height: 1.5;
-      margin: 0 0 14px;
+      margin: 0 0 18px;
     }
-    .wa-chips {
+
+    .wb-faq-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
-    .wa-chip {
+
+    .wb-faq-btn {
+      width: 100%;
       text-align: left;
-      background: #f8f7f4;
-      border: 1px solid #ded9ce;
-      border-radius: 6px;
-      padding: 9px 12px;
-      font-size: 0.82rem;
-      color: #222;
+      background: #faf9f6;
+      border: 1px solid #e6e2da;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: #222222;
       cursor: pointer;
-      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.18s ease;
     }
-    .wa-chip:hover {
-      background: #111;
-      color: #fff;
-      border-color: #111;
+
+    .wb-faq-btn::after {
+      content: '›';
+      font-size: 1.1rem;
+      color: #9b958b;
+      transition: transform 0.18s ease, color 0.18s ease;
     }
-    .wa-phone {
-      background: #efeae2;
-      border: 1px solid #d7d2c9;
-      border-radius: 12px;
+
+    .wb-faq-btn:hover {
+      background: #141414;
+      color: #ffffff;
+      border-color: #141414;
+    }
+
+    .wb-faq-btn:hover::after {
+      color: #ffffff;
+      transform: translateX(2px);
+    }
+
+    /* Columna derecha: Ventana de chat minimalista */
+    .wb-chat-card {
+      background: #ffffff;
+      border: 1px solid #e6e2da;
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      height: 600px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+      height: 620px;
+      box-shadow: 0 14px 38px rgba(17, 17, 17, 0.06);
     }
-    .wa-header {
-      background: #075e54;
-      color: #fff;
-      padding: 12px 16px;
+
+    .wb-chat-header {
+      background: #141414;
+      color: #ffffff;
+      padding: 15px 20px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
     }
-    .wa-avatar {
-      width: 38px;
-      height: 38px;
+
+    .wb-avatar {
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      background: #111;
-      color: #fff;
+      background: #242424;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f5f2ec;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      font-size: 0.85rem;
-      letter-spacing: 0.06em;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      flex-shrink: 0;
     }
-    .wa-header-info strong { display: block; font-size: 0.95rem; }
-    .wa-header-info small { font-size: 0.75rem; opacity: 0.85; }
-    .wa-messages {
+
+    .wb-header-meta strong {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .wb-header-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: #cfcac1;
+      margin-top: 2px;
+    }
+
+    .wb-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #25d366;
+      box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.18);
+    }
+
+    /* Área de mensajes */
+    .wb-messages {
       flex: 1;
-      padding: 16px;
+      padding: 22px 20px;
       overflow-y: auto;
+      background-color: #f3f0ea;
+      background-image: radial-gradient(rgba(17, 17, 17, 0.03) 1px, transparent 0);
+      background-size: 18px 18px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
-    .wa-bubble {
-      max-width: 82%;
-      padding: 9px 13px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      line-height: 1.45;
+
+    .wb-bubble {
+      max-width: 80%;
+      padding: 11px 14px 9px;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      line-height: 1.52;
       white-space: pre-wrap;
       word-break: break-word;
-      box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+      position: relative;
+      animation: wbFadeIn 0.2s ease;
     }
-    .wa-bubble.bot {
+
+    @keyframes wbFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .wb-bubble.bot {
       align-self: flex-start;
       background: #ffffff;
-      border-top-left-radius: 2px;
+      color: #1b1b1b;
+      border-top-left-radius: 3px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.045);
     }
-    .wa-bubble.user {
+
+    .wb-bubble.user {
       align-self: flex-end;
-      background: #dcf8c6;
-      border-top-right-radius: 2px;
+      background: #e7f6df;
+      color: #161616;
+      border-top-right-radius: 3px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.045);
     }
-    .wa-meta {
-      display: block;
-      font-size: 0.68rem;
-      color: #777;
-      text-align: right;
-      margin-top: 4px;
-    }
-    .wa-input-bar {
-      background: #f0f0f0;
-      padding: 10px 12px;
+
+    .wb-meta {
       display: flex;
-      gap: 8px;
-      border-top: 1px solid #ddd;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 0.68rem;
+      color: #7c7870;
+      margin-top: 5px;
     }
-    .wa-input-bar input {
-      flex: 1;
-      border: 1px solid #ccc;
-      border-radius: 20px;
-      padding: 10px 15px;
-      font-size: 0.88rem;
-      outline: none;
-      background: #fff;
+
+    .wb-checks {
+      color: #2b8a64;
+      font-size: 0.72rem;
+      letter-spacing: -2px;
+      font-weight: 700;
     }
-    .wa-input-bar button {
-      background: #075e54;
-      color: #fff;
-      border: none;
-      border-radius: 20px;
-      padding: 0 20px;
-      font-weight: 600;
+
+    /* Tarjetas visuales clicables de prendas dentro del bot */
+    .wb-msg-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      max-width: 82%;
+    }
+
+    .wb-msg-group.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .wb-msg-group .wb-bubble {
+      max-width: 100%;
+    }
+
+    .wb-prod-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .wb-prod-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid #e3ded5;
+      border-radius: 10px;
+      padding: 7px 12px 7px 7px;
+      text-decoration: none;
+      color: #161616;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.045);
+      transition: border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+    }
+
+    .wb-prod-card:hover {
+      border-color: #141414;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .wb-prod-thumb {
+      width: 52px;
+      height: 62px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f2efe9;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wb-prod-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .wb-prod-placeholder {
+      font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #8c867c;
+    }
+
+    .wb-prod-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .wb-prod-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #141414;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wb-prod-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .wb-prod-price {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #2c2c2c;
+    }
+
+    .wb-prod-soldout {
+      font-size: 0.66rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #a63a3a;
+      background: #fdf2f2;
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .wb-prod-cta {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #6b665d;
+      margin-top: 1px;
+    }
+
+    .wb-prod-card:hover .wb-prod-cta {
+      color: #141414;
+    }
+
+    /* Indicador escribiendo */
+    .wb-typing {
+      align-self: flex-start;
+      background: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border-top-left-radius: 3px;
+      font-size: 0.78rem;
+      color: #6b6862;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Barra inferior de entrada */
+    .wb-input-bar {
+      background: #ffffff;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid #eae6de;
+    }
+
+    .wb-input-bar input {
+      flex: 1;
+      border: 1px solid #dedad1;
+      border-radius: 24px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      color: #161616;
+      background: #faf9f6;
+      outline: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .wb-input-bar input:focus {
+      border-color: #141414;
+      background: #ffffff;
+    }
+
+    .wb-send-btn {
+      background: #141414;
+      color: #ffffff;
+      border: none;
+      border-radius: 24px;
+      height: 42px;
+      padding: 0 20px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       cursor: pointer;
+      transition: background-color 0.18s ease, opacity 0.18s ease;
     }
-    .wa-input-bar button:disabled { opacity: 0.6; cursor: wait; }
-    .wa-endpoint-note {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #eee;
-      font-size: 0.76rem;
-      color: #666;
+
+    .wb-send-btn:hover { background: #2c2c2c; }
+    .wb-send-btn:disabled { opacity: 0.5; cursor: wait; }
+
+    @media (max-width: 820px) {
+      .wb-topbar { padding: 12px 16px; }
+      .wb-brand { font-size: 0.74rem; letter-spacing: 0.15em; }
+      .wb-layout {
+        grid-template-columns: 1fr;
+        margin: 16px auto 24px;
+        padding: 0 12px;
+        gap: 16px;
+      }
+      .wb-sidebar { padding: 16px; }
+      .wb-faq-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .wb-chat-card { height: 540px; }
+      .wb-bubble, .wb-msg-group { max-width: 90%; }
     }
-    .wa-endpoint-note code {
-      background: #f2f0ec;
-      padding: 2px 5px;
-      border-radius: 4px;
-      font-size: 0.74rem;
+
+    @media (max-width: 520px) {
+      .wb-faq-list { grid-template-columns: 1fr; }
+      .wb-chat-card { height: 500px; }
+      .wb-send-btn span { display: none; }
+      .wb-send-btn { padding: 0 14px; }
     }
   </style>
 </head>
 <body>
-  <header class="wa-sim-topbar">
-    <span class="wa-sim-brand">AROMODA · Simulador WhatsApp</span>
-    <a href="/" class="wa-sim-back">← Volver a la tienda</a>
+  <header class="wb-topbar">
+    <span class="wb-brand">AROMODA · WHATSAPP BOT</span>
+    <a href="/" class="wb-back">← Volver a la tienda</a>
   </header>
 
-  <main class="wa-sim-container">
-    <aside class="wa-sim-panel">
-      <h2>Pruebas rápidas</h2>
-      <p>
-        Probá en vivo el bot de WhatsApp conectado a los datos reales de <strong>Producto</strong>,
-        <strong>Pedido</strong>, <strong>Georef</strong> y el servicio de <strong>IA</strong> de Django.
-      </p>
-      <div class="wa-chips">
-        <button type="button" class="wa-chip" data-msg="MENU">MENU (ver comandos)</button>
-        <button type="button" class="wa-chip" data-msg="CONSULTA REMERA M">CONSULTA REMERA M</button>
-        <button type="button" class="wa-chip" data-msg="STOCK BUZO">STOCK BUZO</button>
-        <button type="button" class="wa-chip" data-msg="ENVIO 6720">ENVIO 6720 (Georef)</button>
-        <button type="button" class="wa-chip" data-msg="PEDIDO #1">PEDIDO #1 (estado)</button>
-        <button type="button" class="wa-chip" data-msg="¿Tienen buzo oversize en negro talle M y cuánto sale el envío a 8400?">
-          Multi-consulta IA + Envío 8400
-        </button>
-      </div>
-      <div class="wa-endpoint-note">
-        Webhook Meta Cloud API:<br />
-        <code>GET/POST /api/webhook/whatsapp/</code><br />
-        Simulador interno (CSRF):<br />
-        <code>POST /api/simulador-whatsapp/</code>
+  <main class="wb-layout">
+    <aside class="wb-sidebar" aria-label="Consultas frecuentes">
+      <h2 class="wb-sidebar-title">Consultas frecuentes</h2>
+      <p class="wb-sidebar-sub">Tocá una opción o escribí tu mensaje en el chat.</p>
+      <div class="wb-faq-list">
+        <button type="button" class="wb-faq-btn" data-msg="Ver opciones de ayuda">Ver opciones de ayuda</button>
+        <button type="button" class="wb-faq-btn" data-msg="¿Tienen remeras en talle M?">¿Tienen remeras en talle M?</button>
+        <button type="button" class="wb-faq-btn" data-msg="Stock de buzos disponibles">Stock de buzos disponibles</button>
+        <button type="button" class="wb-faq-btn" data-msg="Costo de envío a CP 6720">Costo de envío a CP 6720</button>
+        <button type="button" class="wb-faq-btn" data-msg="Consultar estado del pedido #1">Consultar estado del pedido #1</button>
+        <button type="button" class="wb-faq-btn" data-msg="¿Tienen buzo oversize y cuánto sale el envío a Bariloche (CP 8400)?">Buzo oversize y envío a Bariloche</button>
       </div>
     </aside>
 
-    <section class="wa-phone" aria-label="Simulador de chat WhatsApp">
-      <div class="wa-header">
-        <div class="wa-avatar">AR</div>
-        <div class="wa-header-info">
-          <strong>AROMODA Oficial (Bot)</strong>
-          <small>En línea · Webhook Django conectado a BD</small>
+    <section class="wb-chat-card" aria-label="Chat WhatsApp AROMODA">
+      <div class="wb-chat-header">
+        <div class="wb-avatar" aria-hidden="true">AM</div>
+        <div class="wb-header-meta">
+          <strong>AROMODA Oficial</strong>
+          <span class="wb-header-status">
+            <span class="wb-status-dot" aria-hidden="true"></span>
+            En línea · Atención automática
+          </span>
         </div>
       </div>
 
-      <div id="wa-messages" class="wa-messages">
-        <div class="wa-bubble bot">
-          ¡Hola! Este es el simulador en vivo del canal <strong>WhatsApp Business</strong> de AROMODA.
-          Escribí <strong>CONSULTA REMERA M</strong>, <strong>ENVIO 6720</strong> o cualquier consulta libre para probar la respuesta automática.
-          <span class="wa-meta">Ahora</span>
-        </div>
+      <div id="wa-messages" class="wb-messages">
+        <div class="wb-bubble bot">¡Hola! Bienvenida al WhatsApp Bot de <strong>AROMODA</strong> ✨
+Podés consultarme por prendas, talles, stock disponible, envíos o el estado de tu pedido.<span class="wb-meta">Ahora</span></div>
       </div>
 
-      <form id="wa-form" class="wa-input-bar">
-        <input id="wa-input" type="text" placeholder="Escribí un mensaje (ej: CONSULTA REMERA M)..." autocomplete="off" required />
-        <button id="wa-send" type="submit">Enviar</button>
+      <form id="wa-form" class="wb-input-bar">
+        <input id="wa-input" type="text" placeholder="Escribí tu consulta..." autocomplete="off" aria-label="Escribí tu consulta" required />
+        <button id="wa-send" class="wb-send-btn" type="submit">
+          <span>Enviar</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
       </form>
     </section>
   </main>
@@ -290,11 +562,70 @@
     const inputEl = document.getElementById('wa-input');
     const sendBtn = document.getElementById('wa-send');
 
-    function appendBubble(role, text, meta) {
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatPrice(num) {
+      return Number(num || 0).toLocaleString('es-AR', { maximumFractionDigits: 0 });
+    }
+
+    function appendBubble(role, text, timeStr, productos) {
+      const group = document.createElement('div');
+      group.className = 'wb-msg-group ' + role;
+
       const div = document.createElement('div');
-      div.className = 'wa-bubble ' + role;
-      div.innerHTML = formatWaText(text) + '<span class="wa-meta">' + (meta || '') + '</span>';
-      messagesEl.appendChild(div);
+      div.className = 'wb-bubble ' + role;
+      const checks = role === 'user' ? '<span class="wb-checks" aria-label="Entregado">✓✓</span>' : '';
+      div.innerHTML = formatWaText(text) + '<span class="wb-meta">' + (timeStr || '') + checks + '</span>';
+      group.appendChild(div);
+
+      if (role === 'bot' && Array.isArray(productos) && productos.length > 0) {
+        const cardsWrap = document.createElement('div');
+        cardsWrap.className = 'wb-prod-cards';
+        productos.slice(0, 4).forEach((p) => {
+          const link = document.createElement('a');
+          link.className = 'wb-prod-card';
+          link.href = p.url || ('/#producto-' + p.id);
+
+          const thumb = document.createElement('div');
+          thumb.className = 'wb-prod-thumb';
+          if (p.imagen) {
+            const img = document.createElement('img');
+            img.src = p.imagen;
+            img.alt = p.nombre || 'Prenda AROMODA';
+            img.loading = 'lazy';
+            img.addEventListener('error', () => {
+              thumb.innerHTML = '<span class="wb-prod-placeholder">AM</span>';
+            });
+            thumb.appendChild(img);
+          } else {
+            thumb.innerHTML = '<span class="wb-prod-placeholder">AM</span>';
+          }
+
+          const isOut = Number(p.stock) <= 0;
+          const info = document.createElement('div');
+          info.className = 'wb-prod-info';
+          info.innerHTML =
+            '<span class="wb-prod-name">' + escapeHtml(p.nombre || '') + '</span>' +
+            '<span class="wb-prod-meta">' +
+              '<span class="wb-prod-price">$' + formatPrice(p.precio) + '</span>' +
+              (isOut ? '<span class="wb-prod-soldout">Sin stock</span>' : '') +
+            '</span>' +
+            '<span class="wb-prod-cta">Ver prenda →</span>';
+
+          link.appendChild(thumb);
+          link.appendChild(info);
+          cardsWrap.appendChild(link);
+        });
+        group.appendChild(cardsWrap);
+      }
+
+      messagesEl.appendChild(group);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
@@ -305,6 +636,12 @@
       appendBubble('user', msg, now);
       inputEl.value = '';
       sendBtn.disabled = true;
+
+      const typingEl = document.createElement('div');
+      typingEl.className = 'wb-typing';
+      typingEl.textContent = 'Escribiendo…';
+      messagesEl.appendChild(typingEl);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
 
       try {
         const res = await fetch('/api/simulador-whatsapp/', {
@@ -317,14 +654,15 @@
           body: JSON.stringify({ message: msg, from: '5492325590916' })
         });
         const data = await res.json().catch(() => ({}));
+        typingEl.remove();
         if (!res.ok || data.status !== 'ok') {
-          appendBubble('bot', data.message || 'Error al procesar el mensaje.', 'Error ' + res.status);
+          appendBubble('bot', 'Disculpá, no pudimos procesar tu mensaje en este momento. Intentá nuevamente.', now);
         } else {
-          const meta = (data.timestamp || now) + (data.intent ? ' · ' + data.intent : '');
-          appendBubble('bot', data.reply, meta);
+          appendBubble('bot', data.reply, data.timestamp || now, data.productos || []);
         }
       } catch (err) {
-        appendBubble('bot', 'Error de conexión con el servidor Django.', 'Red');
+        typingEl.remove();
+        appendBubble('bot', 'Disculpá, hubo un inconveniente temporal de conexión. Intentá nuevamente en unos segundos.', now);
       } finally {
         sendBtn.disabled = false;
         inputEl.focus();
@@ -336,7 +674,7 @@
       enviarMensaje(inputEl.value);
     });
 
-    document.querySelectorAll('.wa-chip').forEach((btn) => {
+    document.querySelectorAll('.wb-faq-btn').forEach((btn) => {
       btn.addEventListener('click', () => enviarMensaje(btn.dataset.msg));
     });
   </script>

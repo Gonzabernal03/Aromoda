@@ -971,6 +971,7 @@ def api_chat(request):
     return JsonResponse({
         'status': 'ok',
         'reply': resultado['reply'],
+        'productos': resultado.get('productos', []),
         'fuente': resultado['fuente'],
         'modelo': resultado['modelo'],
     }, status=200)
@@ -1014,6 +1015,7 @@ def api_simulador_whatsapp(request):
         'intent': res['intent'],
         'timestamp': res['timestamp'],
         'reply': res['reply'],
+        'productos': res.get('productos', []),
     }, status=200)
 
 
