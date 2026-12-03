@@ -1647,12 +1647,105 @@ textarea {
 }
 
 .quantity-stepper input {
-  width: 44px;
+  width: 48px;
   height: 36px;
   text-align: center;
   border: none;
   font-size: 0.9rem;
   font-weight: 600;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.quantity-stepper input::-webkit-outer-spin-button,
+.quantity-stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.quantity-stepper button:disabled,
+.quantity-stepper input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quantity-stepper button.at-limit {
+  opacity: 0.45;
+}
+
+.modal-stock-info {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+.modal-stock-info.is-low {
+  color: #9a5b13;
+  font-weight: 500;
+}
+
+.modal-stock-info.is-out {
+  color: #a63a3a;
+  font-weight: 600;
+}
+
+.modal-stock-warning {
+  margin: 6px 0 0;
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: #9a3412;
+  background-color: #faf5ef;
+  border-left: 2px solid #c27838;
+}
+
+.drawer-qty-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.drawer-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-medium);
+  background: #ffffff;
+}
+
+.drawer-qty-stepper button {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  background: var(--bg-tertiary);
+  cursor: pointer;
+}
+
+.drawer-qty-stepper button.at-limit {
+  opacity: 0.4;
+}
+
+.drawer-qty-stepper span {
+  min-width: 26px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cart-stock-limit-msg {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: #9a3412;
+  font-weight: 500;
 }
 
 /* Botones de acción modal */
@@ -1675,6 +1768,12 @@ textarea {
   justify-content: center;
   gap: 8px;
   border-radius: var(--radius-sm);
+}
+
+.modal-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 /* Bloque interactivo: "¿Y si se lo pedís a alguien?" (Compartir por WhatsApp) */

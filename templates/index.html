@@ -1151,9 +1151,11 @@
             <label class="selector-label" for="modal-quantity">Cantidad:</label>
             <div class="quantity-stepper">
               <button type="button" id="qty-minus" aria-label="Disminuir cantidad">-</button>
-              <input type="number" id="modal-quantity" min="1" max="10" value="1" readonly />
+              <input type="number" id="modal-quantity" min="1" value="1" inputmode="numeric" />
               <button type="button" id="qty-plus" aria-label="Aumentar cantidad">+</button>
             </div>
+            <p id="modal-stock-info" class="modal-stock-info" aria-live="polite"></p>
+            <p id="modal-stock-warning" class="modal-stock-warning" role="status" aria-live="polite" hidden></p>
           </div>
 
           <!-- Botones de Acción -->
