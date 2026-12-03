@@ -1,11 +1,17 @@
+import io
 import json
 import os
+import tempfile
 from unittest.mock import MagicMock, patch
 
 import requests
-from django.test import Client, TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client, TestCase, override_settings
+from PIL import Image
 
-from tienda.models import Categoria, Cupon, ItemPedido, Pedido, Producto
+from tienda.models import (
+    Categoria, ConfiguracionHeader, Cupon, ImagenHero, ItemPedido, Pedido, Producto,
+)
 
 
 class BaseTiendaTestCase(TestCase):
@@ -485,3 +491,59 @@ class SeguridadCSRFYClubTests(BaseTiendaTestCase):
         )
         self.assertEqual(r_in.status_code, 200)
         self.assertEqual(r_in.json()['cliente']['email'], 'lucia@aromoda.test')
+
+
+class ConfiguracionHeaderHeroTests(BaseTiendaTestCase):
+    """9) Portada Hero y barra de anuncios editables desde Django Admin con fallback."""
+
+    def test_home_renderiza_fallback_por_defecto_sin_configuracion(self):
+        self.assertEqual(ConfiguracionHeader.objects.count(), 0)
+        res = self.client.get('/')
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode('utf-8')
+        self.assertIn('3 Y 6 CUOTAS SIN INTERÉS', html)
+        self.assertIn('Nueva Temporada SS27', html)
+        self.assertIn('Tu dosis diaria de estilo', html)
+        self.assertIn('https://i.postimg.cc/6QqmqFpG/of.jpg', html)
+
+    def test_home_renderiza_configuracion_header_e_imagen_hero_activa(self):
+        with tempfile.TemporaryDirectory() as tmp_media:
+            with override_settings(MEDIA_ROOT=tmp_media):
+                buf = io.BytesIO()
+                Image.new('RGB', (16, 10), color=(30, 30, 30)).save(buf, format='JPEG')
+                archivo_img = SimpleUploadedFile(
+                    'portada_invierno.jpg',
+                    buf.getvalue(),
+                    content_type='image/jpeg',
+                )
+
+                cfg = ConfiguracionHeader.objects.create(
+                    barra_anuncio='HOT SALE AROMODA 20% OFF | ENVÍO SIN CARGO HOY',
+                    etiqueta_hero='COLECCIÓN INVIERNO 2027',
+                    titulo_hero='Elegancia urbana para todos tus días.',
+                    subtitulo_hero='Descubrí los nuevos abrigos y tejidos seleccionados.',
+                    texto_boton_primario='VER ABRIGOS',
+                    texto_boton_secundario='FILTRAR PRENDAS',
+                    activo=True,
+                )
+                img_hero = ImagenHero.objects.create(
+                    configuracion=cfg,
+                    imagen=archivo_img,
+                    texto_alternativo='Portada Invierno Aromoda',
+                    orden=1,
+                    activo=True,
+                )
+
+                res = self.client.get('/')
+                self.assertEqual(res.status_code, 200)
+                html = res.content.decode('utf-8')
+
+                self.assertIn('HOT SALE AROMODA 20% OFF', html)
+                self.assertIn('ENVÍO SIN CARGO HOY', html)
+                self.assertIn('COLECCIÓN INVIERNO 2027', html)
+                self.assertIn('Elegancia urbana para todos tus días.', html)
+                self.assertIn('Descubrí los nuevos abrigos y tejidos seleccionados.', html)
+                self.assertIn('VER ABRIGOS', html)
+                self.assertIn('FILTRAR PRENDAS', html)
+                self.assertIn(img_hero.imagen.url, html)
+                self.assertNotIn('https://i.postimg.cc/6QqmqFpG/of.jpg', html)

@@ -117,10 +117,16 @@
   <!-- :::::::::::::: BARRA SUPERIOR PROMOCIONAL :::::::::::::: -->
   <div class="promo-bar">
     <div class="container promo-rotator">
-      <span class="promo-item active">3 Y 6 CUOTAS SIN INTERÉS</span>
-      <span class="promo-item">ENVÍOS A TODO EL PAÍS</span>
-      <span class="promo-item">ENVÍO GRATIS EN COMPRAS A PARTIR DE $80.000</span>
-      <span class="promo-item">¡SUMATE AL CLUB AROMODA Y RECIBÍ 10% OFF EN TU PRIMERA COMPRA!</span>
+      {% if config_header and anuncios_header %}
+        {% for anuncio in anuncios_header %}
+        <span class="promo-item{% if forloop.first %} active{% endif %}">{{ anuncio }}</span>
+        {% endfor %}
+      {% else %}
+        <span class="promo-item active">3 Y 6 CUOTAS SIN INTERÉS</span>
+        <span class="promo-item">ENVÍOS A TODO EL PAÍS</span>
+        <span class="promo-item">ENVÍO GRATIS EN COMPRAS A PARTIR DE $80.000</span>
+        <span class="promo-item">¡SUMATE AL CLUB AROMODA Y RECIBÍ 10% OFF EN TU PRIMERA COMPRA!</span>
+      {% endif %}
     </div>
   </div>
 
@@ -987,16 +993,36 @@
 
   <!-- :::::::::::::: HERO :::::::::::::: -->
   <section id="inicio" class="hero">
-    <div class="hero-bg"></div>
+    <div class="hero-slides" aria-hidden="true">
+      {% if imagenes_hero %}
+        {% for item in imagenes_hero %}
+        <img src="{{ item.imagen.url }}" alt="{{ item.texto_alternativo|default:config_header.titulo_hero }}" class="hero-slide{% if forloop.first %} is-active{% endif %}" {% if not forloop.first %}loading="lazy"{% endif %} />
+        {% endfor %}
+      {% else %}
+        <img src="https://i.postimg.cc/6QqmqFpG/of.jpg" alt="Colección AROMODA" class="hero-slide is-active" />
+        <img src="https://i.postimg.cc/6pPJnFp3/hoy7.jpg" alt="Moda femenina AROMODA" class="hero-slide" loading="lazy" />
+        <img src="https://i.postimg.cc/WzTQsvXX/e3bc7f60-c25e-4b18-bf00-feb454af5ab9.jpg" alt="Temporada AROMODA" class="hero-slide" loading="lazy" />
+      {% endif %}
+    </div>
     <div class="hero-overlay"></div>
     <div class="container hero-content">
-      <span class="hero-eyebrow">Nueva Temporada SS27</span>
-      <h1>Tu dosis diaria de estilo<br><em>empieza aquí.</em></h1>
-      <p class="hero-subtitle">Prendas con diseño, calce perfecto y la calidad que buscás para tu día a día.</p>
-      <div class="hero-actions">
-        <a href="#catalog" class="btn btn-hero">Ver Colección SS27</a>
-        <a href="#categories" class="btn btn-hero-secondary">Explorar Categorías</a>
-      </div>
+      {% if config_header %}
+        {% if config_header.etiqueta_hero %}<span class="hero-eyebrow">{{ config_header.etiqueta_hero }}</span>{% endif %}
+        <h1>{{ config_header.titulo_hero }}</h1>
+        {% if config_header.subtitulo_hero %}<p class="hero-subtitle">{{ config_header.subtitulo_hero }}</p>{% endif %}
+        <div class="hero-actions">
+          {% if config_header.texto_boton_primario %}<a href="#catalog" class="btn btn-hero">{{ config_header.texto_boton_primario }}</a>{% endif %}
+          {% if config_header.texto_boton_secundario %}<a href="#categories" class="btn btn-hero-secondary">{{ config_header.texto_boton_secundario }}</a>{% endif %}
+        </div>
+      {% else %}
+        <span class="hero-eyebrow">Nueva Temporada SS27</span>
+        <h1>Tu dosis diaria de estilo<br><em>empieza aquí.</em></h1>
+        <p class="hero-subtitle">Prendas con diseño, calce perfecto y la calidad que buscás para tu día a día.</p>
+        <div class="hero-actions">
+          <a href="#catalog" class="btn btn-hero">Ver Colección SS27</a>
+          <a href="#categories" class="btn btn-hero-secondary">Explorar Categorías</a>
+        </div>
+      {% endif %}
     </div>
   </section>
 
@@ -1004,32 +1030,13 @@
   <section id="catalog" class="catalog-section">
     <div class="container">
 
-      <!-- ENCABEZADO DEL CATÁLOGO IDÉNTICO A LA FOTO DE REFERENCIA -->
+      <!-- ENCABEZADO DEL CATÁLOGO -->
       <div class="catalog-header">
-        <!-- Indicador rojo marca en la parte superior izquierda -->
         <div class="catalog-indicator" aria-hidden="true"></div>
-
-        <!-- Título idéntico a la imagen de referencia -->
         <h2 class="collection-title">~Colección SS27~</h2>
-
-        <!-- Controles con flechas < y > a la derecha -->
-        <div class="slider-controls">
-          <button id="slider-prev" class="slider-arrow" aria-label="Producto anterior" title="Anterior">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-              stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
-          <button id="slider-next" class="slider-arrow" aria-label="Producto siguiente" title="Siguiente">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-              stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-        </div>
       </div>
 
-      <!-- Barra de Filtros de Categorías y Switcher de Vista -->
+      <!-- Barra de Filtros de Categorías -->
       <div id="categories" class="catalog-nav-bar">
         <div class="category-list">
           <button class="category-btn active" data-cat="all" data-category="all">Todos</button>
@@ -1037,31 +1044,11 @@
           <button class="category-btn" data-cat="{{ categoria.slug }}" data-category="{{ categoria.slug }}">{{ categoria.nombre }}</button>
           {% endfor %}
         </div>
-
-        <div class="view-switcher">
-          <button id="view-carousel" class="view-toggle-btn active" title="Modo Carrusel">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="6" width="6" height="12" rx="1" />
-              <rect x="9" y="6" width="6" height="12" rx="1" />
-              <rect x="16" y="6" width="6" height="12" rx="1" />
-            </svg>
-            <span>Carrusel</span>
-          </button>
-          <button id="view-grid" class="view-toggle-btn" title="Modo Cuadrícula">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>
-            <span>Grilla</span>
-          </button>
-        </div>
       </div>
 
-      <!-- CONTENEDOR PRINCIPAL DEL SLIDER DE PRODUCTOS (SOPORTA SLIDER Y GRID) -->
+      <!-- CONTENEDOR PRINCIPAL DE PRODUCTOS (GRILLA FIJA) -->
       <div class="slider-wrapper">
-        <div id="product-slider" class="product-slider" aria-live="polite">
+        <div id="product-slider" class="product-slider grid-mode" aria-live="polite">
           <!-- Renderizado dinámico vía JS -->
         </div>
 

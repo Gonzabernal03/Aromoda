@@ -7,7 +7,8 @@ from django.http import HttpResponse
 from django.utils.html import format_html
 
 from .models import (
-    Categoria, Producto, SuscripcionNewsletter, PerfilCliente, Pedido, ItemPedido, Cupon
+    Categoria, Producto, SuscripcionNewsletter, PerfilCliente,
+    Pedido, ItemPedido, Cupon, ConfiguracionHeader, ImagenHero,
 )
 
 
@@ -250,3 +251,52 @@ class PedidoAdmin(admin.ModelAdmin):
              'Método de envío', 'CP envío', 'Estado'],
             filas,
         )
+
+
+class ImagenHeroInline(admin.TabularInline):
+    model = ImagenHero
+    extra = 1
+    fields = ('preview_miniatura', 'imagen', 'texto_alternativo', 'orden', 'activo')
+    readonly_fields = ('preview_miniatura',)
+
+    @admin.display(description='Vista previa')
+    def preview_miniatura(self, obj):
+        if obj.pk and obj.imagen:
+            try:
+                return format_html(
+                    '<img src="{}" style="width:90px;height:54px;object-fit:cover;border-radius:4px;border:1px solid #ddd;" />',
+                    obj.imagen.url,
+                )
+            except ValueError:
+                pass
+        return '-'
+
+
+@admin.register(ConfiguracionHeader)
+class ConfiguracionHeaderAdmin(admin.ModelAdmin):
+    list_display = ('id', 'titulo_hero', 'etiqueta_hero', 'cantidad_imagenes_activas', 'activo', 'actualizado_el')
+    list_editable = ('activo',)
+    list_filter = ('activo',)
+    search_fields = ('barra_anuncio', 'etiqueta_hero', 'titulo_hero', 'subtitulo_hero')
+    readonly_fields = ('actualizado_el',)
+    inlines = [ImagenHeroInline]
+    fieldsets = (
+        ('Barra Superior de Anuncios', {
+            'fields': ('barra_anuncio',),
+        }),
+        ('Portada Principal (Hero)', {
+            'fields': (
+                'etiqueta_hero',
+                'titulo_hero',
+                'subtitulo_hero',
+                ('texto_boton_primario', 'texto_boton_secundario'),
+            ),
+        }),
+        ('Estado', {
+            'fields': ('activo', 'actualizado_el'),
+        }),
+    )
+
+    @admin.display(description='Imágenes activas')
+    def cantidad_imagenes_activas(self, obj):
+        return obj.imagenes.filter(activo=True).count()

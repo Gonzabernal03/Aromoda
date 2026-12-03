@@ -45,10 +45,6 @@ const searchInput = document.getElementById('search');
 const categoryButtons = document.querySelectorAll('.category-btn');
 const cartButton = document.getElementById('cart-button');
 const cartCount = document.getElementById('cart-count');
-const sliderPrev = document.getElementById('slider-prev');
-const sliderNext = document.getElementById('slider-next');
-const viewCarouselBtn = document.getElementById('view-carousel');
-const viewGridBtn = document.getElementById('view-grid');
 
 // MODAL
 const productModal = document.getElementById('product-modal');
@@ -181,8 +177,10 @@ function rotatePromo() {
   });
   promoIndex = (promoIndex + 1) % promoItems.length;
 }
-setInterval(rotatePromo, 4000);
 rotatePromo();
+if (promoItems.length > 1) {
+  setInterval(rotatePromo, 4000);
+}
 
 // === FORMATO DE MONEDA ARGENTINA ===
 function formatNumber(num) {
@@ -315,36 +313,6 @@ function renderSlider(list) {
   });
 }
 
-// === CONTROLES DE NAVEGACION DEL SLIDER (< y >) ===
-if (sliderPrev && productSlider) {
-  sliderPrev.addEventListener('click', () => {
-    const cardWidth = productSlider.querySelector('.product-card')?.offsetWidth || 280;
-    productSlider.scrollBy({ left: -(cardWidth * 2), behavior: 'smooth' });
-  });
-}
-
-if (sliderNext && productSlider) {
-  sliderNext.addEventListener('click', () => {
-    const cardWidth = productSlider.querySelector('.product-card')?.offsetWidth || 280;
-    productSlider.scrollBy({ left: cardWidth * 2, behavior: 'smooth' });
-  });
-}
-
-// === SWITCHER DE VISTA: CARRUSEL / GRILLA ===
-if (viewCarouselBtn && viewGridBtn && productSlider) {
-  viewCarouselBtn.addEventListener('click', () => {
-    viewCarouselBtn.classList.add('active');
-    viewGridBtn.classList.remove('active');
-    productSlider.classList.remove('grid-mode');
-  });
-
-  viewGridBtn.addEventListener('click', () => {
-    viewGridBtn.classList.add('active');
-    viewCarouselBtn.classList.remove('active');
-    productSlider.classList.add('grid-mode');
-  });
-}
-
 // === FILTRADO POR CATEGORIAS Y BUSQUEDA ===
 function getCategoryButtonValue(btn) {
   return (btn.dataset.category || btn.dataset.cat || 'all').toLowerCase().trim();
@@ -403,7 +371,6 @@ function applyFilters() {
     return catMatch && searchMatch;
   });
   renderSlider(filteredProducts);
-  if (productSlider) productSlider.scrollTo({ left: 0, behavior: 'smooth' });
 }
 
 // === APERTURA DE MODAL AL HACER CLICK EN TARJETA ===
@@ -2670,21 +2637,16 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// HERO BACKGROUND SLIDESHOW
-const heroBg = document.querySelector('.hero-bg');
-const heroImages = [
-  'https://i.postimg.cc/6QqmqFpG/of.jpg',
-  'https://i.postimg.cc/6pPJnFp3/hoy7.jpg',
-  'https://i.postimg.cc/WzTQsvXX/e3bc7f60-c25e-4b18-bf00-feb454af5ab9.jpg'
-];
+// HERO BACKGROUND SLIDESHOW (soporta 1 imagen fija o 2+ con transición suave)
+const heroSlides = document.querySelectorAll('.hero-slide');
 let heroIndex = 0;
-function changeHeroImage() {
-  if (!heroBg) return;
-  heroBg.style.backgroundImage = `url(${heroImages[heroIndex]})`;
-  heroIndex = (heroIndex + 1) % heroImages.length;
+if (heroSlides.length > 1) {
+  setInterval(() => {
+    heroSlides[heroIndex].classList.remove('is-active');
+    heroIndex = (heroIndex + 1) % heroSlides.length;
+    heroSlides[heroIndex].classList.add('is-active');
+  }, 4500);
 }
-changeHeroImage();
-setInterval(changeHeroImage, 4000);
 
 // ==============================================================
 // AGENTE DE IA · ASISTENTE AROMODA (CHAT FLOTANTE)

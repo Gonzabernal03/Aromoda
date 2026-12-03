@@ -286,3 +286,86 @@ class ItemPedido(models.Model):
 
     def __str__(self):
         return f"{self.cantidad}x {self.nombre_producto}"
+
+
+class ConfiguracionHeader(models.Model):
+    barra_anuncio = models.CharField(
+        max_length=400,
+        default=(
+            '3 Y 6 CUOTAS SIN INTERÉS | ENVÍOS A TODO EL PAÍS | '
+            'ENVÍO GRATIS EN COMPRAS A PARTIR DE $80.000 | '
+            '¡SUMATE AL CLUB AROMODA Y RECIBÍ 10% OFF EN TU PRIMERA COMPRA!'
+        ),
+        verbose_name='Barra de anuncios superior',
+        help_text='Podés escribir un anuncio o varios separados por "|" para que roten automáticamente.',
+    )
+    etiqueta_hero = models.CharField(
+        max_length=120,
+        default='Nueva Temporada SS27',
+        verbose_name='Etiqueta superior (Hero)',
+    )
+    titulo_hero = models.CharField(
+        max_length=200,
+        default='Tu dosis diaria de estilo empieza aquí.',
+        verbose_name='Título principal (Hero)',
+    )
+    subtitulo_hero = models.TextField(
+        blank=True,
+        default='Prendas con diseño, calce perfecto y la calidad que buscás para tu día a día.',
+        verbose_name='Subtítulo (Hero)',
+    )
+    texto_boton_primario = models.CharField(
+        max_length=80,
+        default='Ver Colección SS27',
+        verbose_name='Texto botón primario',
+    )
+    texto_boton_secundario = models.CharField(
+        max_length=80,
+        blank=True,
+        default='Explorar Categorías',
+        verbose_name='Texto botón secundario',
+    )
+    activo = models.BooleanField(default=True, verbose_name='Configuración activa')
+    actualizado_el = models.DateTimeField(auto_now=True, verbose_name='Última actualización')
+
+    class Meta:
+        verbose_name = 'Configuración de Portada y Header'
+        verbose_name_plural = 'Configuración de Portada y Header'
+        ordering = ['-actualizado_el', '-id']
+
+    @property
+    def anuncios_lista(self):
+        return [a.strip() for a in (self.barra_anuncio or '').split('|') if a.strip()]
+
+    def __str__(self):
+        estado = 'Activa' if self.activo else 'Inactiva'
+        return f"Portada: {self.titulo_hero[:45]} ({estado})"
+
+
+class ImagenHero(models.Model):
+    configuracion = models.ForeignKey(
+        ConfiguracionHeader,
+        on_delete=models.CASCADE,
+        related_name='imagenes',
+        verbose_name='Configuración de portada',
+    )
+    imagen = models.ImageField(
+        upload_to='hero/',
+        verbose_name='Imagen de portada',
+    )
+    texto_alternativo = models.CharField(
+        max_length=180,
+        blank=True,
+        default='',
+        verbose_name='Texto alternativo (opcional)',
+    )
+    orden = models.PositiveIntegerField(default=0, verbose_name='Orden')
+    activo = models.BooleanField(default=True, verbose_name='Activo')
+
+    class Meta:
+        verbose_name = 'Imagen de Portada (Hero)'
+        verbose_name_plural = 'Imágenes de Portada (Hero)'
+        ordering = ['orden', 'id']
+
+    def __str__(self):
+        return f"Imagen Hero #{self.pk or 'nueva'} (orden {self.orden})"

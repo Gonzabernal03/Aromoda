@@ -20,7 +20,8 @@ from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from .models import (
-    Producto, Categoria, SuscripcionNewsletter, PerfilCliente, Pedido, ItemPedido, Cupon, calcular_edad
+    Producto, Categoria, SuscripcionNewsletter, PerfilCliente,
+    Pedido, ItemPedido, Cupon, ConfiguracionHeader, ImagenHero, calcular_edad,
 )
 
 
@@ -30,7 +31,22 @@ def index_view(request):
         categorias = Categoria.objects.filter(activo=True)
     else:
         categorias = Categoria.objects.all()
-    return render(request, 'index.html', {'categorias': categorias})
+
+    config_header = ConfiguracionHeader.objects.filter(activo=True).order_by('-actualizado_el', '-id').first()
+    imagenes_hero = []
+    anuncios_header = []
+    if config_header:
+        anuncios_header = config_header.anuncios_lista
+        for img in config_header.imagenes.filter(activo=True).order_by('orden', 'id'):
+            if img.imagen:
+                imagenes_hero.append(img)
+
+    return render(request, 'index.html', {
+        'categorias': categorias,
+        'config_header': config_header,
+        'anuncios_header': anuncios_header,
+        'imagenes_hero': imagenes_hero,
+    })
 
 
 def consejos_cuidado_view(request):
